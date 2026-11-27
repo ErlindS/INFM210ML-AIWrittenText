@@ -46,7 +46,6 @@ RESULTS = Path("../results/week1")               # Tabellen
 # In[2]:
 
 
-BLUE = "#257de0"
 NAMES = {"human": "Human", "mistral": "Mistral", "llama2": "Llama 2", "gpt": "GPT",
          "claude": "Claude", "palm": "PaLM", "falcon": "Falcon", "cohere": "Cohere"}
 
@@ -172,7 +171,7 @@ print(f"Generatoren mit >= {MIN_ESSAYS} Essays (eigener LOGO-Fold):", selected)
 ai_counts = df[df["label"] == 1]["generator"].value_counts().sort_values()
 
 fig, ax = plt.subplots(figsize=(3.9, 2.4))
-ax.barh([NAMES[g] for g in ai_counts.index], ai_counts.values, color=BLUE, height=0.6)
+ax.barh([NAMES[g] for g in ai_counts.index], ai_counts.values, height=0.6)
 for y, value in enumerate(ai_counts.values):
     ax.text(value + 60, y, f"{value:,}", va="center")     # Zahl rechts neben dem Balken
 ax.set_xlim(0, ai_counts.max() * 1.15)
@@ -254,7 +253,7 @@ fig, ax = plt.subplots(figsize=(3.9, 2.45))
 ax.boxplot(lengths, orientation="horizontal", tick_labels=[NAMES[g] for g in order],
            whis=(5, 95),                # Whisker = 5. bis 95. Perzentil
            showfliers=False, widths=0.55, patch_artist=True,
-           boxprops={"facecolor": BLUE, "edgecolor": "none"},
+           boxprops={"facecolor": "C0", "edgecolor": "none"},
            medianprops={"color": "white", "linewidth": 2})
 ax.invert_yaxis()                       # Human oben
 ax.set_xlabel("Words per essay")
