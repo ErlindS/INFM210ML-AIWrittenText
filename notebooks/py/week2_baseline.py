@@ -22,10 +22,16 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-sys.path.append("../src")
+location = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
+root = next(
+    parent for parent in (location, *location.parents)
+    if (parent / "src" / "data_utils.py").is_file()
+)
+sys.path.insert(0, str(root))
+sys.path.insert(0, str(root / "src"))
 
-RESULTS = Path("../results/week2")
-FIGURES = Path("../docs/slides/week2/figures")
+RESULTS = root / "results" / "week2"
+FIGURES = root / "docs" / "slides" / "week2" / "figures"
 FIGURES.mkdir(parents=True, exist_ok=True)
 
 # Falls Ergebnisse noch nicht existieren, Baseline direkt ausführen
@@ -53,6 +59,63 @@ plt.rcParams["axes.spines.top"] = False
 plt.rcParams["axes.spines.right"] = False
 
 # ## 1. Baseline-Setup (TF-IDF + Logistische Regression)
+#
+# ### Modulare Baseline
+#
+# Die Baseline nutzt die zwei Python-Module für TF-IDF und logistische Regression.
+# Der Vektorisierer erfasst Zeichen-3–5-Gramme über Wortgrenzen hinweg, behält die
+# Groß- und Kleinschreibung bei und übernimmt Muster ab zwei Trainingsessays.
+# Die logistische Regression mit L2-Regularisierung erhält die sparse Merkmalsmatrix.
+# Beide Schritte werden auf `train` gefittet. `val` bestimmt die F1-Schwelle,
+# `test` liefert die berichteten Metriken.
+#
+# Die Tabelle lädt den gespeicherten modularen Lauf aus `baseline_metrics.csv`,
+# sofern die Datei vorliegt. Mit `evaluate_modular_baseline(essays)` lässt sich
+# die Tabelle für einen anderen vorbereiteten DataFrame mit `text`, `label`,
+# `random` und den gewünschten `logo_*`-Spalten berechnen.
+
+# In[ ]:
+
+from src.data_utils import get_fold, load_splits
+from src.logistic_classifier import make_logistic_classifier
+from src.metrics import bootstrap_auc_ci, choose_threshold, evaluate
+from src.tfidf import make_tfidf_vectorizer
+
+
+def evaluate_modular_baseline(essays: pd.DataFrame) -> pd.DataFrame:
+    logo_folds = sorted(
+        col for col in essays.columns if isinstance(col, str) and col.startswith("logo_")
+    )
+    rows = []
+    for split in ["random", *logo_folds]:
+        train, val, test = get_fold(essays, split)
+        vectorizer = make_tfidf_vectorizer()
+        classifier = make_logistic_classifier()
+        classifier.fit(vectorizer.fit_transform(train["text"]), train["label"])
+
+        val_scores = classifier.predict_proba(vectorizer.transform(val["text"]))[:, 1]
+        test_scores = classifier.predict_proba(vectorizer.transform(test["text"]))[:, 1]
+        threshold = choose_threshold(val["label"], val_scores)
+        metrics = evaluate(test["label"], test_scores, threshold)
+        auc_low, auc_high = bootstrap_auc_ci(test["label"], test_scores)
+        rows.append({
+            "split": split, **metrics, "auc_ci_low": auc_low, "auc_ci_high": auc_high,
+        })
+    return pd.DataFrame(rows)
+
+
+modular_results_path = RESULTS / "baseline_metrics.csv"
+if modular_results_path.is_file():
+    modular_metrics = pd.read_csv(modular_results_path)
+else:
+    modular_metrics = evaluate_modular_baseline(load_splits())
+
+modular_metrics.round(4)
+
+# ### Baseline des Berichtslaufs
+#
+# Die Tabellen und Grafiken ab Abschnitt 2 beziehen sich auf den Berichtslauf
+# aus `src/baseline.py` mit der folgenden Konfiguration.
 #
 # - **Features:** `TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=5, sublinear_tf=True, max_features=200_000)`
 # - **Klassifikator:** `LogisticRegression(C=1.0, max_iter=1000, random_state=42)`

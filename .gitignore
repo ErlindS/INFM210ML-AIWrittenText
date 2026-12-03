@@ -213,6 +213,7 @@ tempCodeRunnerFile.py
 
 # PyPI configuration file
 .pypirc
+.tools/*
 
 # Marimo
 marimo/_static/
