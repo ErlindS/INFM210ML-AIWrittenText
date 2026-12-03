@@ -1,0 +1,9 @@
+# Zusätzliche Pakete für GPU-Training (Week 3+: DeBERTa-v3-small / DistilRoBERTa)
+# Installation auf DACHS-Cluster oder Google Colab:
+#   pip install -r requirements.txt -r requirements-gpu.txt
+torch>=2.2
+transformers>=4.40
+datasets>=2.18
+accelerate>=0.28
+sentencepiece>=0.2
+protobuf>=4.25

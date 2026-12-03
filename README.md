@@ -36,6 +36,22 @@ Abbildungen für die Folien -> `docs/slides/week1/figures/`.
 | `notebooks/week1_data_analysis.ipynb` | Week-1-Analyse: Zählungen, Längen, Shortcut-Checks, Plots; Export ohne Ausgaben unter `notebooks/py/` |
 | `docs/slides/week1/week1.pdf` | Folien für den Check-in am 27.11. |
 
+## Baseline (Week 2)
+
+```bash
+.venv/bin/python src/baseline.py   # TF-IDF (Zeichen-3–5-Gramme) + LR + Shortcuts -> results/week2/
+.venv/bin/python src/check_gpu.py  # GPU-Check für DACHS-Cluster / Colab (Week 3+)
+```
+
+| Datei | Inhalt |
+|---|---|
+| `src/baseline.py` | TF-IDF (`char_wb`, 3–5-Gramme) + Logistische Regression auf Random & allen 6 LOGO-Folds + Längen-/Prompt-Shortcuts |
+| `src/check_gpu.py` | Verifikation der GPU-Umgebung (PyTorch, CUDA, optional `DeBERTa-v3-small` Forward-Pass) |
+| `requirements-gpu.txt` | GPU-Abhängigkeiten für Week 3+ (`torch`, `transformers`, `datasets`, `accelerate`) |
+| `notebooks/week2_baseline.ipynb` | Week-2-Auswertung & Plots (`notebooks/py/week2_baseline.py` als `.py`-Export) |
+| `results/week2/` | Tabellen (`baseline_results.csv`, `paired_comparison.csv`, `shortcut_results.csv`, `top_ngrams.csv`, `test_scores.csv.gz`) |
+| `docs/slides/week2/week2.pdf` | Folien für den Check-in am 04.12. |
+
 In späteren Experimenten werden die Daten so geladen:
 
 ```python
