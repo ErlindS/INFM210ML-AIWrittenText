@@ -60,65 +60,11 @@ plt.rcParams["axes.spines.right"] = False
 
 # ## 1. Baseline-Setup (TF-IDF + Logistische Regression)
 #
-# ### Modulare Baseline
+# Die Baseline kombiniert die beiden Module `src/tfidf.py` und `src/logistic_classifier.py`
+# und wird über `src/baseline.py` auf dem Random-Split sowie allen 6 LOGO-Folds ausgewertet:
 #
-# Die Baseline nutzt die zwei Python-Module für TF-IDF und logistische Regression.
-# Der Vektorisierer erfasst Zeichen-3–5-Gramme über Wortgrenzen hinweg, behält die
-# Groß- und Kleinschreibung bei und übernimmt Muster ab zwei Trainingsessays.
-# Die logistische Regression mit L2-Regularisierung erhält die sparse Merkmalsmatrix.
-# Beide Schritte werden auf `train` gefittet. `val` bestimmt die F1-Schwelle,
-# `test` liefert die berichteten Metriken.
-#
-# Die Tabelle lädt den gespeicherten modularen Lauf aus `baseline_metrics.csv`,
-# sofern die Datei vorliegt. Mit `evaluate_modular_baseline(essays)` lässt sich
-# die Tabelle für einen anderen vorbereiteten DataFrame mit `text`, `label`,
-# `random` und den gewünschten `logo_*`-Spalten berechnen.
-
-# In[ ]:
-
-from src.data_utils import get_fold, load_splits
-from src.logistic_classifier import make_logistic_classifier
-from src.metrics import bootstrap_auc_ci, choose_threshold, evaluate
-from src.tfidf import make_tfidf_vectorizer
-
-
-def evaluate_modular_baseline(essays: pd.DataFrame) -> pd.DataFrame:
-    logo_folds = sorted(
-        col for col in essays.columns if isinstance(col, str) and col.startswith("logo_")
-    )
-    rows = []
-    for split in ["random", *logo_folds]:
-        train, val, test = get_fold(essays, split)
-        vectorizer = make_tfidf_vectorizer()
-        classifier = make_logistic_classifier()
-        classifier.fit(vectorizer.fit_transform(train["text"]), train["label"])
-
-        val_scores = classifier.predict_proba(vectorizer.transform(val["text"]))[:, 1]
-        test_scores = classifier.predict_proba(vectorizer.transform(test["text"]))[:, 1]
-        threshold = choose_threshold(val["label"], val_scores)
-        metrics = evaluate(test["label"], test_scores, threshold)
-        auc_low, auc_high = bootstrap_auc_ci(test["label"], test_scores)
-        rows.append({
-            "split": split, **metrics, "auc_ci_low": auc_low, "auc_ci_high": auc_high,
-        })
-    return pd.DataFrame(rows)
-
-
-modular_results_path = RESULTS / "baseline_metrics.csv"
-if modular_results_path.is_file():
-    modular_metrics = pd.read_csv(modular_results_path)
-else:
-    modular_metrics = evaluate_modular_baseline(load_splits())
-
-modular_metrics.round(4)
-
-# ### Baseline des Berichtslaufs
-#
-# Die Tabellen und Grafiken ab Abschnitt 2 beziehen sich auf den Berichtslauf
-# aus `src/baseline.py` mit der folgenden Konfiguration.
-#
-# - **Features:** `TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=5, sublinear_tf=True, max_features=200_000)`
-# - **Klassifikator:** `LogisticRegression(C=1.0, max_iter=1000, random_state=42)`
+# - **Features (`src/tfidf.py`):** `TfidfVectorizer(analyzer="char", ngram_range=(3, 5), lowercase=False, min_df=2)`
+# - **Klassifikator (`src/logistic_classifier.py`):** `LogisticRegression(C=1.0, l1_ratio=0.0, max_iter=1000)` (L2-Regularisierung)
 # - **Kein Leakage:** Der Vectorizer wird pro Fold **ausschließlich auf `train`** gefittet.
 # - **Schwelle für F1:** Wird auf `val` gewählt (max. F1), nie auf `test`. In jedem LOGO-Fold ist der zurückgehaltene Generator weder in `train` noch in `val` → realistische „blinde“ Schwelle.
 # - **Gepaarter Vergleich:** Das Random-Modell wird zusätzlich auf den exakten Testzeilen jedes LOGO-Folds (`{human, g}`) ausgewertet. Der einzige Unterschied zwischen `random(g)` und `logo_<g>` ist, ob Generator *g* im Training gesehen wurde.
@@ -134,7 +80,7 @@ baseline_df[["split", "roc_auc", "roc_auc_ci_lo", "roc_auc_ci_hi", "f1", "tpr@1%
 
 # ## 2. Gepaarter Vergleich: Random-Split vs. Leave-One-Generator-Out (LOGO)
 #
-# Auf dem Random-Split erreicht die TF-IDF-Baseline **ROC-AUC = 0.9994** (95 %-CI `[0.9990, 0.9997]`), **F1 = 0.9923** und **TPR @ 1 % FPR = 0.9949** (~43 s Laufzeit auf CPU).
+# Auf dem Random-Split erreicht die TF-IDF-Baseline **ROC-AUC = 0.9992** (95 %-CI `[0.9987, 0.9996]`), **F1 = 0.9905** und **TPR @ 1 % FPR = 0.9931** (~70 s Laufzeit pro Fold auf CPU).
 #
 # Entscheidend ist der **gepaarte Vergleich pro zurückgehaltenem Generator**:
 
@@ -174,17 +120,17 @@ ax1.set_title("Ranking quality (ROC-AUC)", fontsize=9, fontweight="bold", color=
 ax1.grid(axis="x", alpha=0.3)
 ax1.set_axisbelow(True)
 
-# --- Rechts: TPR @ 1% FPR (praxisrelevanter Arbeitspunkt) ---
-ax2.barh(y + h/2, gens["tpr1_random"], height=h, color="#BFD3E6")
-ax2.barh(y - h/2, gens["tpr1_logo"], height=h, color=HKA_BLUE)
+# --- Rechts: F1 (mit Val-Schwelle) ---
+ax2.barh(y + h/2, gens["f1_random"], height=h, color="#BFD3E6")
+ax2.barh(y - h/2, gens["f1_logo"], height=h, color=HKA_BLUE)
 for i, row in gens.iterrows():
-    val = row["tpr1_logo"]
+    val = row["f1_logo"]
     ax2.text(val + 0.008, i - h/2, f"{val:.3f}", va="center", ha="left",
              color=ACCENT if val < 0.90 else "#1E2936", fontsize=7.5,
              fontweight="bold" if val < 0.90 else "normal")
-ax2.set_xlim(0.65, 1.09)
-ax2.set_xlabel("TPR @ 1% FPR (operating point)")
-ax2.set_title("Recall at ≤ 1% false accusations", fontsize=9, fontweight="bold", color=HKA_BLUE, pad=8)
+ax2.set_xlim(0.70, 1.07)
+ax2.set_xlabel("F1 score (val threshold)")
+ax2.set_title("Classification quality (F1)", fontsize=9, fontweight="bold", color=HKA_BLUE, pad=8)
 ax2.grid(axis="x", alpha=0.3)
 ax2.set_axisbelow(True)
 
@@ -195,10 +141,10 @@ fig.savefig(FIGURES / "baseline_random_vs_logo.pdf", bbox_inches="tight", transp
 plt.show()
 
 # **Befund (Random vs. LOGO):**
-# - Auf 5 von 6 Generatoren bleibt die **ROC-AUC** nahezu unverändert (`0.9967`–`0.9998`, Δ ≤ −0.0017).
-# - **Llama 2 ist der klare Ausreißer:** ROC-AUC fällt um **−0.0164** (von `0.9996` auf `0.9833`), vor allem aber brechen **F1** (`0.985` → `0.773`, **−21.2 pp**) und **TPR @ 1 % FPR** (`0.995` → `0.794`, **−20.1 pp**) deutlich ein.
-# - Warum fällt F1 auch bei Falcon (`0.954` → `0.900`) und PaLM (`0.979` → `0.923`) stärker als die ROC-AUC?
-#   1. **Starke Klassenungleichheit** im LOGO-Testset (Falcon: nur 211 KI-Essays vs. 5 212 menschliche = 3.9 % KI → wenige False Positives drücken Precision & F1 stark).
+# - Auf 5 von 6 Generatoren bleibt die **ROC-AUC** nahezu unverändert (`0.9964`–`0.9999`, Δ ≤ −0.0016).
+# - **Llama 2 ist der klare Ausreißer:** ROC-AUC fällt um **−0.0127** (von `0.9995` auf `0.9868`), vor allem aber brechen **F1** (`0.979` → `0.844`, **−13.5 pp**) und **TPR @ 1 % FPR** (`0.992` → `0.832`, **−16.0 pp**) deutlich ein.
+# - Warum fällt F1 auch bei PaLM (`0.973` → `0.919`) und Claude (`0.977` → `0.943`) stärker als die ROC-AUC?
+#   1. **Starke Klassenungleichheit** im LOGO-Testset (z. B. PaLM 347 / Falcon 211 KI-Essays vs. 5 212 menschliche → wenige False Positives drücken Precision & F1 stark).
 #   2. **Blinde Val-Schwelle:** Die Schwelle wird auf `val` (~37 % KI, ohne *g*) gewählt und kalibriert sich nicht auf den Score-Shift des ungesehenen Generators.
 
 # ## 3. Shortcut-Check: Wie weit kommt Textlänge allein?
@@ -255,7 +201,7 @@ plt.show()
 #   - Bei `logo_gpt` kippt der Längen-Baum auf **0.435** (< Zufall!), weil GPT deutlich kürzer schreibt als die Trainings-LLMs.
 #   - Bei `logo_palm` kippt die lineare Längenregel auf **0.487** (< Zufall!), weil PaLM im Median *länger* schreibt als Menschen (385 vs. 374 Wörter).
 # - Bei **TPR @ 1 % FPR** ist Länge allein praktisch unbrauchbar (`0.000`–`0.039`, nur `0.213` linear bei GPT). Prompt allein erreicht überall `0.000`.
-# - **TF-IDF + LR (`0.983`–`1.000`)** übertrifft alle Shortcuts massiv (+0.28 AUC auf Random) und lernt echte Stil-/Oberflächenmerkmale.
+# - **TF-IDF + LR (`0.987`–`1.000`)** übertrifft alle Shortcuts massiv (+0.28 AUC auf Random) und lernt echte Stil-/Oberflächenmerkmale.
 
 # ## 4. Was lernt TF-IDF + LR? (Stärkste Zeichen-n-Gramme)
 
@@ -266,7 +212,7 @@ pd.concat([
     top_ngrams[top_ngrams["direction"] == "Human (-)"].head(8).reset_index(drop=True)[["ngram", "weight"]].rename(columns={"ngram": "Human (-)", "weight": "w_Human"}),
 ], axis=1).round(3)
 
-# Typische KI-Signale sind formelhafte Satzübergänge / Konstruktionen (`like,`, `it's`, `ly,`, `ion,` wie *Additionally,* / *In conclusion,*), während menschliche Schüler-Essays auffällig häufig *because*, *very* und *would* nutzen.
+# Typische KI-Signale sind formelhafte Konstruktionen und Groß-/Kleinschreibungs- bzw. Zeichensetzungsmuster (`t's`, `, I `, `ike,`, `'s`), während menschliche Schüler-Essays auffällig häufig *the* und *because* nutzen.
 #
 # ## 5. GPU-Umgebung für Week 3 (DeBERTa-v3-small)
 #

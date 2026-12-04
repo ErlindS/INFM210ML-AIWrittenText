@@ -19,30 +19,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from data_utils import SEED, get_fold, load_splits
+from logistic_classifier import make_logistic_classifier
 from metrics import bootstrap_auc_ci, choose_threshold, evaluate
+from tfidf import make_tfidf_vectorizer
 
 RESULTS = Path(__file__).resolve().parent.parent / "results" / "week2"
 
-# Feste Hyperparameter für die transparente Baseline (kein Tuning auf Test)
-TFIDF_PARAMS = dict(
-    analyzer="char_wb",
-    ngram_range=(3, 5),
-    min_df=5,
-    sublinear_tf=True,
-    max_features=200_000,
-    dtype=np.float32,
-)
-LR_PARAMS = dict(
-    C=1.0,
-    max_iter=1000,
-    random_state=SEED,
-)
 N_BOOT = 1000
 
 
@@ -55,15 +42,16 @@ def _eval_with_ci(y, scores, threshold: float) -> dict:
 
 
 def fit_predict_tfidf_lr(train: pd.DataFrame, val: pd.DataFrame, test: pd.DataFrame):
-    """Fittet TF-IDF ausschließlich auf `train` (kein Leakage), trainiert LR,
-    wählt Schwelle auf `val` und liefert Scores auf `val` und `test`."""
+    """Fittet TF-IDF (src/tfidf.py) ausschließlich auf `train` (kein Leakage),
+    trainiert LR (src/logistic_classifier.py), wählt Schwelle auf `val` und
+    liefert Scores auf `val` und `test`."""
     t0 = time.perf_counter()
-    vec = TfidfVectorizer(**TFIDF_PARAMS)
+    vec = make_tfidf_vectorizer()
     X_tr = vec.fit_transform(train["text"])
     X_va = vec.transform(val["text"])
     X_te = vec.transform(test["text"])
 
-    clf = LogisticRegression(**LR_PARAMS)
+    clf = make_logistic_classifier()
     clf.fit(X_tr, train["label"])
 
     s_va = clf.predict_proba(X_va)[:, 1]

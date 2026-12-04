@@ -45,7 +45,9 @@ Abbildungen für die Folien -> `docs/slides/week1/figures/`.
 
 | Datei | Inhalt |
 |---|---|
-| `src/baseline.py` | TF-IDF (`char_wb`, 3–5-Gramme) + Logistische Regression auf Random & allen 6 LOGO-Folds + Längen-/Prompt-Shortcuts |
+| `src/tfidf.py` | TF-IDF-Vektorisierer (`char`, 3–5-Gramme, `lowercase=False`, `min_df=2`) |
+| `src/logistic_classifier.py` | Logistische Regression (`C=1.0`, L2, `max_iter=1000`) |
+| `src/baseline.py` | Auswertung der Baseline (`src/tfidf.py` + `src/logistic_classifier.py`) auf Random & allen 6 LOGO-Folds + Längen-/Prompt-Shortcuts |
 | `src/check_gpu.py` | Verifikation der GPU-Umgebung (PyTorch, CUDA, optional `DeBERTa-v3-small` Forward-Pass) |
 | `requirements-gpu.txt` | GPU-Abhängigkeiten für Week 3+ (`torch`, `transformers`, `datasets`, `accelerate`) |
 | `notebooks/week2_baseline.ipynb` | Week-2-Auswertung & Plots (`notebooks/py/week2_baseline.py` als `.py`-Export) |
