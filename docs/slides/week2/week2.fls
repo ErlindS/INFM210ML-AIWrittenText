@@ -1,4 +1,4 @@
-PWD /home/debian/Repo/INFM210ML-AIWrittenText/docs/slides/week2
+PWD /home/debian/repo/INFM210ML-AIWrittenText/docs/slides/week2
 INPUT /etc/texmf/web2c/texmf.cnf
 INPUT /usr/share/texmf/web2c/texmf.cnf
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
@@ -488,8 +488,6 @@ INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexMono-tlf-t1--base.
 INPUT /usr/share/texlive/texmf-dist/fonts/enc/dvips/plex/plx_i3ioen.enc
 INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexSans-Italic-tlf-t1.vf
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-Italic-tlf-t1--base.tfm
-INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexSans-Italic-tlf-t1.vf
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-Italic-tlf-t1--base.tfm
 INPUT ./figures/baseline_random_vs_logo.pdf
 INPUT ./figures/baseline_random_vs_logo.pdf
 INPUT ./figures/baseline_random_vs_logo.pdf
@@ -498,6 +496,7 @@ INPUT ./figures/shortcuts_vs_baseline.pdf
 INPUT ./figures/shortcuts_vs_baseline.pdf
 INPUT ./figures/shortcuts_vs_baseline.pdf
 INPUT ./figures/shortcuts_vs_baseline.pdf
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-Bold-tlf-t1.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexSans-Bold-tlf-t1.vf
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-Bold-tlf-t1--base.tfm
 OUTPUT week2.nav
@@ -507,9 +506,7 @@ INPUT week2.aux
 INPUT ./week2.out
 INPUT ./week2.out
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb
-INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss9.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb
-INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/ibm/plex/plxMono.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/ibm/plex/plxSans-Bold.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/ibm/plex/plxSans-Italic.pfb

@@ -196,7 +196,7 @@
   \agendaitem{01}{Baseline \& GPU setup}{}
   \agendaitem{02}{Random split vs.\ LOGO}{}
   \agendaitem{03}{Shortcut check}{}
-  \agendaitem{04}{Next steps \& open questions}{}
+  \agendaitem{04}{Next steps}{}
 \end{frame}
 
 % =====================================================================
@@ -204,13 +204,10 @@
 % =====================================================================
 \begin{frame}{Baseline pipeline and GPU environment}{Task: Set up GPU environment (Colab / DACHS) \& TF-IDF (char n-grams) + logistic regression}
   \vspace{-1.5mm}
-  \begin{kvtable}[1.18]
+  \begin{kvtable}[1.35]
     \kv{Features}{TF-IDF on character 3--5-grams (\texttt{src/tfidf.py}: \texttt{char}, \texttt{lowercase=False}, \texttt{min\_df=2})}
     \kv{Classifier}{Logistic regression (\texttt{src/logistic\_classifier.py}: \texttt{C=1.0}, L2, \texttt{max\_iter=1000}); fit on \texttt{train} only}
     \kv{Thresholding}{Decision threshold chosen on \texttt{val} (max.\ F1); blind to held-out generator in LOGO}
-    \kv{Paired eval}{Random model scored on identical LOGO test subsets (\{human, $G$\}) $\Rightarrow$ exact $\Delta$}
-    \kv{Runtime}{$\sim$70\,s per fold on CPU ($\sim$8\,min for all 7 splits + 1{,}000 bootstrap CI resamples)}
-    \kv{GPU setup}{\texttt{requirements-gpu.txt} + \texttt{src/check\_gpu.py} ready for DACHS-Cluster / Colab (\texttt{DeBERTa-v3-small})}
   \end{kvtable}
 \end{frame}
 
@@ -281,28 +278,17 @@
 %   the, because).
 
 % =====================================================================
-%  5 · Next steps & open questions
+%  5 · Next steps
 % =====================================================================
-\begin{frame}{Next steps and open questions}{Task (Week 3): Fine-tune DeBERTa-v3-small (max.\ 512 tokens) and compare on random split}
-  \vspace{-1mm}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.48\textwidth}
-      \footnotesize
-      \textbf{Week 3 (Check-in 11.12.)}
-      \begin{itemize}\setlength{\itemsep}{1.2mm}
-        \item Run \texttt{src/check\_gpu.py -{}-check-model} on DACHS-Cluster / Colab
-        \item Fine-tune DeBERTa-v3-small (max.\ 512 tokens) on the random split
-        \item Compare directly against TF-IDF + LR (ROC-AUC, F1, training curves, runtime)
-      \end{itemize}
-    \column{0.48\textwidth}
-      \footnotesize
-      \textbf{Open questions}
-      \begin{itemize}\setlength{\itemsep}{1.2mm}
-        \item Since baseline ROC-AUC is already $\sim$0.997 on LOGO, should we emphasize F1 alongside ROC-AUC?
-        \item Should we subsample training data for DeBERTa LOGO folds if a single run exceeds $\sim$30\,min?
-        \item Is a quick sub-source breakdown for Llama 2 helpful for Week 4 error analysis?
-      \end{itemize}
-  \end{columns}
+\begin{frame}{Next steps}{Task (Week 3): Fine-tune DeBERTa-v3-small (max.\ 512 tokens) and compare on random split}
+  \vspace{2mm}
+  \small
+  \textbf{Week 3 (Check-in 11.12.)}
+  \vspace{2mm}
+  \begin{itemize}\setlength{\itemsep}{2.5mm}
+    \item Fine-tune DeBERTa-v3-small (max.\ 512 tokens) on the random split
+    \item Compare directly against TF-IDF + LR (ROC-AUC, F1, training curves, runtime)
+  \end{itemize}
 \end{frame}
 
 \end{document}
