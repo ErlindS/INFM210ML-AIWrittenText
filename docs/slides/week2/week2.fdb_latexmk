@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796375440.20889 "week2.tex" "week2.pdf" "week2" 1796375441.24416 0
+["pdflatex"] 1796377575.93663 "week2.tex" "week2.pdf" "week2" 1796377577.01768 0
   "/etc/texmf/web2c/texmf.cnf" 1790603428.46216 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/plex/plx_3xjvyq.enc" 1696275787 3162 12cbce33a099ce909baa11daed041a1a ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/plex/plx_gmchnq.enc" 1696275787 2943 ee6b3a9e5cd615f56518e8112fb3c657 ""
@@ -248,10 +248,10 @@
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1792939632 3348929 8491e98faa653efc1cc3f5ca610aa15b ""
   "figures/baseline_random_vs_logo.pdf" 1796371484.61295 31854 b4bb70d8339de8dee0dc4d4246efce41 ""
   "figures/shortcuts_vs_baseline.pdf" 1796371484.61295 19002 04ede9eda1a84dc507c0350b30e35611 ""
-  "week2.aux" 1796375441.15973 1457 5cbe2a0b84994965066d74918d49a315 "pdflatex"
-  "week2.nav" 1796375441.15973 835 f59d22aa96adabf3b99407c42c425f2f "pdflatex"
-  "week2.out" 1796375440.91173 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "week2.tex" 1796375429.95574 11636 d0440dce194b0b77a7e29c52394c5d05 ""
+  "week2.aux" 1796377576.92823 1457 5cbe2a0b84994965066d74918d49a315 "pdflatex"
+  "week2.nav" 1796377576.92823 835 f59d22aa96adabf3b99407c42c425f2f "pdflatex"
+  "week2.out" 1796377576.65623 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "week2.tex" 1796377560.63629 11456 4a8cdcaa118345a89c2f75fbdd06ca1e ""
   (generated)
   "week2.aux"
   "week2.log"

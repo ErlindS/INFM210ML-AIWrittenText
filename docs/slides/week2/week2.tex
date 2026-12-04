@@ -205,9 +205,9 @@
 \begin{frame}{Baseline pipeline and GPU environment}{Task: Set up GPU environment (Colab / DACHS) \& TF-IDF (char n-grams) + logistic regression}
   \vspace{-1.5mm}
   \begin{kvtable}[1.35]
-    \kv{Features}{TF-IDF on character 3--5-grams (\texttt{src/tfidf.py}: \texttt{char}, \texttt{lowercase=False}, \texttt{min\_df=2})}
-    \kv{Classifier}{Logistic regression (\texttt{src/logistic\_classifier.py}: \texttt{C=1.0}, L2, \texttt{max\_iter=1000}); fit on \texttt{train} only}
-    \kv{Thresholding}{Decision threshold chosen on \texttt{val} (max.\ F1); blind to held-out generator in LOGO}
+    \kv{Features}{TF-IDF on character 3--5-grams}
+    \kv{Classifier}{Logistic regression; fit on \texttt{train} only}
+    \kv{Thresholding}{Decision threshold chosen on \texttt{val}; blind to held-out generator in LOGO}
   \end{kvtable}
 \end{frame}
 
