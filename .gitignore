@@ -222,3 +222,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Week 3: Fine-Tuning (Checkpoints, SLURM-Logs, HF-Cache, Smoke-Läufe)
+checkpoints/
+hf_cache/
+logs/*
+!logs/.gitkeep
+results/week3/smoke_runs/
+
+# macOS
+.DS_Store

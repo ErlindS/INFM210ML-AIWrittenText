@@ -1,0 +1,2 @@
+split,setting,runtime_s,roc_auc,f1,tpr@1%fpr,threshold,n,n_ai,roc_auc_ci_lo,roc_auc_ci_hi,model,n_train,subsample,epochs,best_epoch,max_length,trunc_rate_human,trunc_rate_ai,device,smoke
+logo_claude,logo,159.06,0.9985142459708365,0.9496774193548387,0.9775,0.9996825456619263,5612,400,0.9971504520817346,0.9994591927283194,distilbert/distilroberta-base,29081,,2,2.0,512,0.3795088257866462,0.005,cuda:NVIDIA L40S,False

@@ -2,7 +2,7 @@
 
 Ausführung:
     python src/check_gpu.py                 # prüft Python, PyTorch, CUDA, GPU-VRAM & Tensor-Op
-    python src/check_gpu.py --check-model   # lädt zusätzlich Tokenizer + Forward-Pass von DeBERTa-v3-small
+    python src/check_gpu.py --check-model   # lädt zusätzlich Tokenizer + Forward-Pass von DistilRoBERTa
 """
 from __future__ import annotations
 
@@ -14,9 +14,9 @@ import sys
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify GPU setup for Week 3 Transformer fine-tuning.")
     parser.add_argument("--check-model", action="store_true",
-                        help="Also test loading microsoft/deberta-v3-small tokenizer + 1 forward pass.")
-    parser.add_argument("--model", default="microsoft/deberta-v3-small",
-                        help="Hugging Face model name to test (default: microsoft/deberta-v3-small).")
+                        help="Also test loading the model tokenizer + 1 forward pass.")
+    parser.add_argument("--model", default="distilbert/distilroberta-base",
+                        help="Hugging Face model name to test (default: distilbert/distilroberta-base).")
     args = parser.parse_args()
 
     print(f"Python:   {sys.version.split()[0]} ({platform.platform()})")

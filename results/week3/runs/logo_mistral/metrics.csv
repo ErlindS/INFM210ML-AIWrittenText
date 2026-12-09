@@ -1,0 +1,2 @@
+split,setting,runtime_s,roc_auc,f1,tpr@1%fpr,threshold,n,n_ai,roc_auc_ci_lo,roc_auc_ci_hi,model,n_train,subsample,epochs,best_epoch,max_length,trunc_rate_human,trunc_rate_ai,device,smoke
+logo_mistral,logo,146.63,0.9958930460233932,0.9845559845559846,0.9847182425978988,0.9999575614929199,6259,1047,0.993022328899366,0.9981488424699155,distilbert/distilroberta-base,26816,,2,2.0,512,0.3795088257866462,0.04393505253104107,cuda:NVIDIA L40S,False

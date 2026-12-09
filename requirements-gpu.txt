@@ -1,9 +1,10 @@
-# Zusätzliche Pakete für GPU-Training (Week 3+: DeBERTa-v3-small / DistilRoBERTa)
-# Installation auf DACHS-Cluster oder Google Colab:
+# Zusätzliche Pakete für GPU-Training (Week 3+: DistilRoBERTa, src/transformer.py)
+# Für Python 3.9 (DACHS-Cluster). Installation:
+#   pip install -U pip
 #   pip install -r requirements.txt -r requirements-gpu.txt
-torch>=2.2
-transformers>=4.40
-datasets>=2.18
-accelerate>=0.28
+torch>=2.2,<2.9
+transformers>=4.46,<5   # processing_class + eval_strategy (src/transformer.py)
+datasets>=2.18,<4.1
+accelerate>=0.28,<1.11
 sentencepiece>=0.2
 protobuf>=4.25
