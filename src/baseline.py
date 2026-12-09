@@ -4,8 +4,15 @@ sowie Shortcut-Vergleiche (Länge allein, Prompt allein).
 Ausführung (aus Repo-Root oder src/):
     python src/baseline.py
 
+Modularer Aufruf (auch für beliebige vorbereitete DataFrames):
+    from src.data_utils import load_splits
+    from src.baseline import evaluate_baseline, save_results
+
+    tables = evaluate_baseline(load_splits())
+    save_results(tables)
+
 Ausgaben in results/week2/:
-    baseline_results.csv    – alle Splits (random + 6 LOGO-Folds), alle Metriken + 95%-CI
+    baseline_results.csv    – alle Splits (random + LOGO-Folds), alle Metriken + 95%-CI
     paired_comparison.csv   – gepaarter Vergleich random(g) vs. logo_<g> + Delta + Macro-Avg
     shortcut_results.csv    – Länge (linear & nicht-linear) + Prompt auf allen Splits
     top_ngrams.csv          – stärkste Zeichen-n-Gramme (pro KI / pro Mensch) aus Random-Split
@@ -23,25 +30,70 @@ from sklearn.linear_model import LogisticRegression  # Lineares Klassifikationsm
 from sklearn.pipeline import make_pipeline  # Verkettet Vorverarbeitung + Modell zu einem Schritt
 from sklearn.preprocessing import OneHotEncoder, StandardScaler  # Vorverarbeitung: Kategorien->0/1 & Werte skalieren
 
-from data_utils import SEED, get_fold, load_splits  # Eigene Helfer: Zufalls-Seed, Split laden, Train/Val/Test trennen
-from logistic_classifier import make_logistic_classifier  # Eigener Helfer: erzeugt die Logistische Regression der Baseline
-from metrics import bootstrap_auc_ci, choose_threshold, evaluate  # Eigene Metriken: 95%-KI, F1-Schwelle, AUC/F1/TPR
-from tfidf import make_tfidf_vectorizer  # Eigener Helfer: erzeugt den TF-IDF-Vektorisierer (Zeichen-3–5-Gramme)
+if __package__:
+    from .data_utils import SEED, get_fold, load_splits
+    from .logistic_classifier import make_logistic_classifier
+    from .metrics import bootstrap_auc_ci, choose_threshold, evaluate
+    from .tfidf import make_tfidf_vectorizer
+else:
+    from data_utils import SEED, get_fold, load_splits
+    from logistic_classifier import make_logistic_classifier
+    from metrics import bootstrap_auc_ci, choose_threshold, evaluate
+    from tfidf import make_tfidf_vectorizer
 
-# Zielordner für alle erzeugten Ergebnis-CSVs (<Repo-Root>/results/week2)
 RESULTS = Path(__file__).resolve().parent.parent / "results" / "week2"
 
 # Anzahl der zufälligen Bootstrap-Wiederholungen für das 95%-Konfidenzintervall der ROC-AUC
 N_BOOT = 1000
+VALID_PARTITIONS = ("train", "val", "test", "unused")
 
 
 def _eval_with_ci(y, scores, threshold: float) -> dict:
-    """Berechnet alle Metriken (ROC-AUC, F1, TPR@1%FPR) plus 95%-Konfidenzintervall für die ROC-AUC."""
-    res = evaluate(y, scores, threshold)  # Berechnet ROC-AUC (ohne Schwelle), F1 (mit Schwelle) und TPR@1%FPR
-    lo, hi = bootstrap_auc_ci(y, scores, n_boot=N_BOOT, seed=SEED)  # Schätzt untere & obere Grenze des 95%-KI
-    res["roc_auc_ci_lo"] = float(lo)  # Untere Grenze des 95%-Konfidenzintervalls speichern
-    res["roc_auc_ci_hi"] = float(hi)  # Obere Grenze des 95%-Konfidenzintervalls speichern
-    return res  # Wörterbuch mit allen Metriken zurückgeben
+    res = evaluate(y, scores, threshold)
+    lo, hi = bootstrap_auc_ci(y, scores, n_boot=N_BOOT, seed=SEED)
+    res["roc_auc_ci_lo"] = float(lo)
+    res["roc_auc_ci_hi"] = float(hi)
+    return res
+
+
+def validate_essays(essays: pd.DataFrame) -> list[str]:
+    """Prüft Schema, eindeutige IDs, Split-Werte und LOGO-Teilmengen-Eigenschaft.
+
+    Gibt die sortierte Liste der `logo_*`-Splitspalten zurück.
+    """
+    required = {"essay_id", "text", "label", "prompt_name", "random"}
+    missing = required.difference(essays.columns)
+    if missing:
+        raise ValueError(f"Fehlende Spalten: {', '.join(sorted(missing))}")
+    if essays["essay_id"].isna().any() or not essays["essay_id"].is_unique:
+        raise ValueError("essay_id muss für jeden Essay vorhanden und eindeutig sein.")
+
+    logo_cols = sorted(
+        col for col in essays.columns
+        if isinstance(col, str) and col.startswith("logo_")
+    )
+    if not logo_cols:
+        raise ValueError("Mindestens eine LOGO-Spalte (logo_*) ist erforderlich.")
+
+    random_test_ids = pd.Index(essays.loc[essays["random"] == "test", "essay_id"])
+    for split in ["random", *logo_cols]:
+        if not essays[split].isin(VALID_PARTITIONS).all():
+            raise ValueError(
+                f"{split}: Split-Werte müssen train, val, test oder unused sein."
+            )
+        train, val, test = get_fold(essays, split)
+        for partition, rows in (("train", train), ("val", val), ("test", test)):
+            if set(rows["label"]) != {0, 1}:
+                raise ValueError(
+                    f"{split}/{partition} muss beide Labels 0 und 1 enthalten."
+                )
+        test_ids = pd.Index(test["essay_id"])
+        if not test_ids.isin(random_test_ids).all():
+            raise ValueError(
+                f"{split}: Die Testessays müssen im Random-Testsplit liegen."
+            )
+
+    return logo_cols
 
 
 def fit_predict_tfidf_lr(train: pd.DataFrame, val: pd.DataFrame, test: pd.DataFrame):
@@ -75,8 +127,8 @@ def fit_predict_shortcut(kind: str, train: pd.DataFrame, val: pd.DataFrame, test
         X_tr, X_va, X_te = train[["n_words"]], val[["n_words"]], test[["n_words"]]  # Einziges Feature: Wortanzahl
     elif kind == "prompt":  # Shortcut 3: nur das Essay-Thema (Prompt), ohne den Text überhaupt zu lesen
         model = make_pipeline(
-            OneHotEncoder(handle_unknown="ignore"),  # Wandelt jeden Prompt-Namen in eine eigene 0/1-Spalte um
-            LogisticRegression(max_iter=1000, random_state=SEED),  # Lernt, welche Prompts häufiger KI oder Mensch sind
+            OneHotEncoder(handle_unknown="ignore"),
+            make_logistic_classifier(),
         )
         X_tr, X_va, X_te = train[["prompt_name"]], val[["prompt_name"]], test[["prompt_name"]]  # Feature: Prompt-Name
     else:
@@ -89,102 +141,108 @@ def fit_predict_shortcut(kind: str, train: pd.DataFrame, val: pd.DataFrame, test
     return thr, s_te  # Schwelle und Test-Scores zurückgeben
 
 
-def run_all() -> dict[str, pd.DataFrame]:
-    RESULTS.mkdir(parents=True, exist_ok=True)  # Ausgabeordner results/week2/ anlegen, falls er noch nicht existiert
-    df = load_splits()  # Bereinigte Essays inkl. aller Split-Spalten (random, logo_*) laden
-    logo_cols = sorted(c for c in df.columns if c.startswith("logo_"))  # Alle LOGO-Spalten alphabetisch sammeln
-    generators = [c.removeprefix("logo_") for c in logo_cols]  # Generator-Namen extrahieren (z. B. "logo_gpt" -> "gpt")
+def evaluate_baseline(essays: pd.DataFrame, verbose: bool = True) -> dict[str, pd.DataFrame]:
+    """Wertet TF-IDF + LR und alle Shortcut-Modelle auf `random` und allen `logo_*`-Folds aus."""
+    logo_cols = validate_essays(essays)
+    generators = [c.removeprefix("logo_") for c in logo_cols]
 
-    baseline_rows = []  # Sammelt Ergebniszeilen für baseline_results.csv (Random + 6 LOGO)
-    paired_rows = []  # Sammelt Vergleichszeilen für paired_comparison.csv (Random vs. LOGO pro Generator)
-    shortcut_rows = []  # Sammelt Ergebniszeilen für shortcut_results.csv (Länge & Prompt)
-    score_frames = []  # Sammelt die einzelnen Essay-Scores pro Split für test_scores.csv.gz
+    if "n_words" not in essays.columns:
+        essays = essays.assign(n_words=essays["text"].str.split().str.len())
+
+    baseline_rows = []
+    paired_rows = []
+    shortcut_rows = []
+    score_frames = []
 
     # ------------------------------------------------------------------
-    # 1. Random-Split: TF-IDF + LR (gesamt + gepaart pro Generator)
+    # 1. Random-Split: TF-IDF + LR
     # ------------------------------------------------------------------
-    tr_r, va_r, te_r = get_fold(df, "random")  # Daten in Train (70%), Val (10%) und Test (20%) aufteilen
-    vec_r, clf_r, thr_r, _, s_te_r, dt_r = fit_predict_tfidf_lr(tr_r, va_r, te_r)  # Baseline auf Random-Split trainieren
-    res_r = _eval_with_ci(te_r["label"], s_te_r, thr_r)  # Metriken + 95%-KI auf dem gesamten Random-Testset berechnen
-    # Zeile mit Split-Namen, Laufzeit und allen Kennzahlen anhängen
+    tr_r, va_r, te_r = get_fold(essays, "random")
+    vec_r, clf_r, thr_r, _, s_te_r, dt_r = fit_predict_tfidf_lr(tr_r, va_r, te_r)
+    res_r = _eval_with_ci(te_r["label"], s_te_r, thr_r)
     baseline_rows.append({"split": "random", "setting": "random_all", "runtime_s": round(dt_r, 2), **res_r})
-    print(f"[random]      AUC={res_r['roc_auc']:.4f} [{res_r['roc_auc_ci_lo']:.4f}, {res_r['roc_auc_ci_hi']:.4f}]  "
-          f"F1={res_r['f1']:.4f}  TPR@1%FPR={res_r['tpr@1%fpr']:.4f}  thr={thr_r:.3f}  ({dt_r:.1f}s)")
+    if verbose:
+        print(f"[random]      AUC={res_r['roc_auc']:.4f} [{res_r['roc_auc_ci_lo']:.4f}, {res_r['roc_auc_ci_hi']:.4f}]  "
+              f"F1={res_r['f1']:.4f}  TPR@1%FPR={res_r['tpr@1%fpr']:.4f}  thr={thr_r:.3f}  ({dt_r:.1f}s)")
 
-    # Vorhergesagte Test-Scores des Random-Modells sichern (z. B. für spätere Fehleranalyse)
+    random_test_ids = pd.Index(te_r["essay_id"])
+    random_scores = pd.Series(s_te_r, index=random_test_ids)
+    random_gen = (
+        te_r["generator"].values
+        if "generator" in te_r.columns
+        else np.where(te_r["label"].values == 1, "ai", "human")
+    )
     score_frames.append(pd.DataFrame({
-        "split": "random",  # Kennzeichnung, zu welchem Split diese Scores gehören
-        "essay_id": te_r["essay_id"].values,  # Eindeutige ID jedes Test-Essays
-        "label": te_r["label"].values,  # Wahres Label (0 = Mensch, 1 = KI)
-        "generator": te_r["generator"].values,  # Generator-Familie bzw. "human"
-        "score": s_te_r.astype(np.float32),  # KI-Score platzsparend als 32-Bit-Float
-        "threshold": thr_r,  # Zugehörige F1-Schwelle vom Validierungs-Split
+        "split": "random",
+        "essay_id": te_r["essay_id"].values,
+        "label": te_r["label"].values,
+        "generator": random_gen,
+        "score": s_te_r.astype(np.float32),
+        "threshold": thr_r,
     }))
 
-    # Top Zeichen-n-Gramme aus dem Random-Split-Modell auslesen (was deutet stark auf KI bzw. Mensch hin?)
-    feat_names = vec_r.get_feature_names_out()  # Liste aller gelernten Zeichen-3–5-Gramme
-    coefs = clf_r.coef_[0]  # Zugehörige Regressionsgewichte (+ = spricht für KI, - = spricht für Mensch)
-    top_ai_idx = np.argsort(coefs)[-20:][::-1]  # Indizes der 20 größten positiven Gewichte (absteigend sortiert)
-    top_hu_idx = np.argsort(coefs)[:20]  # Indizes der 20 negativsten Gewichte (aufsteigend sortiert)
-    top_ngrams = pd.DataFrame([  # Beide Top-20-Listen zu einer übersichtlichen Tabelle zusammenbauen
+    # Top Zeichen-n-Gramme aus dem Random-Split-Modell
+    feat_names = vec_r.get_feature_names_out()
+    coefs = clf_r.coef_[0]
+    top_k = min(20, len(coefs))
+    top_ai_idx = np.argsort(coefs)[-top_k:][::-1]
+    top_hu_idx = np.argsort(coefs)[:top_k]
+    top_ngrams = pd.DataFrame([
         *[{"direction": "AI (+)", "rank": r + 1, "ngram": feat_names[i], "weight": float(coefs[i])}
           for r, i in enumerate(top_ai_idx)],
         *[{"direction": "Human (-)", "rank": r + 1, "ngram": feat_names[i], "weight": float(coefs[i])}
           for r, i in enumerate(top_hu_idx)],
     ])
 
-    # Gepaarte Random-Ergebnisse pro Generator (wertet das Random-Modell auf denselben Testzeilen wie LOGO aus!)
-    rand_by_gen = {}  # Speichert für jeden Generator g die Metriken des Random-Modells auf {human, g}
-    for g in generators:
-        mask = te_r["generator"].isin(["human", g]).values  # Filter: nur menschliche Test-Essays + Test-Essays von g
-        sub = te_r[mask]  # Gefilterte Test-Essays (exakt dieselben Zeilen wie im LOGO-Testset von g)
-        sub_s = s_te_r[mask]  # Zugehörige Scores des Random-Modells für genau diese Essays
-        rand_by_gen[g] = _eval_with_ci(sub["label"], sub_s, thr_r)  # Metriken des Random-Modells auf dieser Teilmenge
-
     # ------------------------------------------------------------------
-    # 2. Alle 6 LOGO-Folds: TF-IDF + LR
+    # 2. Alle LOGO-Folds: TF-IDF + LR + gepaarter Vergleich via essay_id
     # ------------------------------------------------------------------
-    for col, g in zip(logo_cols, generators):  # Schleife über jeden zurückgehaltenen Generator (z. B. logo_llama2, llama2)
-        tr, va, te = get_fold(df, col)  # Train/Val OHNE Generator g; Test enthält NUR {human, g}
-        _, _, thr, _, s_te, dt = fit_predict_tfidf_lr(tr, va, te)  # Baseline komplett neu trainieren (ohne g!)
-        res = _eval_with_ci(te["label"], s_te, thr)  # Metriken + 95%-KI auf dem ungesehenen Generator g berechnen
-        baseline_rows.append({"split": col, "setting": "logo", "runtime_s": round(dt, 2), **res})  # Gesamttabelle füllen
+    for col, g in zip(logo_cols, generators):
+        tr, va, te = get_fold(essays, col)
+        _, _, thr, _, s_te, dt = fit_predict_tfidf_lr(tr, va, te)
+        res = _eval_with_ci(te["label"], s_te, thr)
+        baseline_rows.append({"split": col, "setting": "logo", "runtime_s": round(dt, 2), **res})
 
-        r_g = rand_by_gen[g]  # Zum Vergleich: wie gut war das Random-Modell auf exakt denselben Test-Essays?
-        paired_rows.append({  # Direkten Vorher/Nachher-Vergleich (gesehen vs. ungesehen) speichern
-            "generator": g,  # Name des zurückgehaltenen Generators
-            "n_test_human": int((te["label"] == 0).sum()),  # Anzahl menschlicher Essays im Testset
-            "n_test_ai": int((te["label"] == 1).sum()),  # Anzahl KI-Essays dieses Generators im Testset
-            "auc_random": r_g["roc_auc"],  # ROC-AUC, wenn Generator g im Training war
-            "auc_random_ci_lo": r_g["roc_auc_ci_lo"],  # Untere 95%-KI-Grenze (Random)
-            "auc_random_ci_hi": r_g["roc_auc_ci_hi"],  # Obere 95%-KI-Grenze (Random)
-            "auc_logo": res["roc_auc"],  # ROC-AUC, wenn Generator g NICHT im Training war
-            "auc_logo_ci_lo": res["roc_auc_ci_lo"],  # Untere 95%-KI-Grenze (LOGO)
-            "auc_logo_ci_hi": res["roc_auc_ci_hi"],  # Obere 95%-KI-Grenze (LOGO)
-            "delta_auc": res["roc_auc"] - r_g["roc_auc"],  # Verlust in ROC-AUC (negativ = schlechter bei LOGO)
-            "f1_random": r_g["f1"],  # F1-Score, wenn g bekannt war
-            "f1_logo": res["f1"],  # F1-Score, wenn g unbekannt war
-            "delta_f1": res["f1"] - r_g["f1"],  # Verlust im F1-Score
-            "tpr1_random": r_g["tpr@1%fpr"],  # Erkennungsrate bei max. 1% Fehlalarmen (Random)
-            "tpr1_logo": res["tpr@1%fpr"],  # Erkennungsrate bei max. 1% Fehlalarmen (LOGO)
-            "delta_tpr1": res["tpr@1%fpr"] - r_g["tpr@1%fpr"],  # Verlust bei TPR@1%FPR
-            "thr_random": r_g["threshold"],  # Val-Schwelle des Random-Modells
-            "thr_logo": res["threshold"],  # Blinde Val-Schwelle des LOGO-Modells (ohne g gewählt)
+        test_ids = pd.Index(te["essay_id"])
+        r_g = _eval_with_ci(te["label"], random_scores.loc[test_ids].to_numpy(), thr_r)
+        paired_rows.append({
+            "generator": g,
+            "n_test_human": int((te["label"] == 0).sum()),
+            "n_test_ai": int((te["label"] == 1).sum()),
+            "auc_random": r_g["roc_auc"],
+            "auc_random_ci_lo": r_g["roc_auc_ci_lo"],
+            "auc_random_ci_hi": r_g["roc_auc_ci_hi"],
+            "auc_logo": res["roc_auc"],
+            "auc_logo_ci_lo": res["roc_auc_ci_lo"],
+            "auc_logo_ci_hi": res["roc_auc_ci_hi"],
+            "delta_auc": res["roc_auc"] - r_g["roc_auc"],
+            "f1_random": r_g["f1"],
+            "f1_logo": res["f1"],
+            "delta_f1": res["f1"] - r_g["f1"],
+            "tpr1_random": r_g["tpr@1%fpr"],
+            "tpr1_logo": res["tpr@1%fpr"],
+            "delta_tpr1": res["tpr@1%fpr"] - r_g["tpr@1%fpr"],
+            "thr_random": r_g["threshold"],
+            "thr_logo": res["threshold"],
         })
 
-        # Einzelne Test-Scores dieses LOGO-Folds für spätere Analysen sichern
+        logo_gen = (
+            te["generator"].values
+            if "generator" in te.columns
+            else np.where(te["label"].values == 1, g, "human")
+        )
         score_frames.append(pd.DataFrame({
             "split": col,
             "essay_id": te["essay_id"].values,
             "label": te["label"].values,
-            "generator": te["generator"].values,
+            "generator": logo_gen,
             "score": s_te.astype(np.float32),
             "threshold": thr,
         }))
 
-        # Fortschritt und wichtigsten Vergleich (LOGO vs. Random + Delta) im Terminal ausgeben
-        print(f"[{col:12s}] AUC={res['roc_auc']:.4f} (rand={r_g['roc_auc']:.4f}, Δ={res['roc_auc'] - r_g['roc_auc']:+.4f})  "
-              f"F1={res['f1']:.4f}  TPR@1%FPR={res['tpr@1%fpr']:.4f}  thr={thr:.3f}  ({dt:.1f}s)")
+        if verbose:
+            print(f"[{col:12s}] AUC={res['roc_auc']:.4f} (rand={r_g['roc_auc']:.4f}, Δ={res['roc_auc'] - r_g['roc_auc']:+.4f})  "
+                  f"F1={res['f1']:.4f}  TPR@1%FPR={res['tpr@1%fpr']:.4f}  thr={thr:.3f}  ({dt:.1f}s)")
 
     # ------------------------------------------------------------------
     # 3. Shortcuts: Länge (linear & nicht-linear) + Prompt auf allen Splits
@@ -194,17 +252,16 @@ def run_all() -> dict[str, pd.DataFrame]:
         res_s = _eval_with_ci(te_r["label"], s_te_s, thr_s)  # Metriken des Shortcuts auf Random-Testset berechnen
         shortcut_rows.append({"model": kind, "split": "random", **res_s})  # Ergebnis für Random speichern
 
-        for col, g in zip(logo_cols, generators):  # Denselben Shortcut auch auf jedem der 6 LOGO-Folds testen
-            tr, va, te = get_fold(df, col)  # Train/Val/Test für diesen LOGO-Fold holen
-            thr_l, s_te_l = fit_predict_shortcut(kind, tr, va, te)  # Shortcut trainieren (ohne Generator g)
-            res_l = _eval_with_ci(te["label"], s_te_l, thr_l)  # Metriken des Shortcuts auf dem LOGO-Testset berechnen
-            shortcut_rows.append({"model": kind, "split": col, **res_l})  # Ergebnis für diesen LOGO-Fold speichern
+        for col in logo_cols:
+            tr, va, te = get_fold(essays, col)
+            thr_l, s_te_l = fit_predict_shortcut(kind, tr, va, te)
+            res_l = _eval_with_ci(te["label"], s_te_l, thr_l)
+            shortcut_rows.append({"model": kind, "split": col, **res_l})
 
-    # Gesammelte Zeilenlisten in pandas DataFrames (Tabellen) umwandeln
     baseline_df = pd.DataFrame(baseline_rows)
     paired_df = pd.DataFrame(paired_rows)
 
-    # Macro-Durchschnitt über die 6 LOGO-Folds ergänzen (jeder Generator zählt gleich viel, unabhängig von seiner Größe)
+    # Macro-Durchschnitt über alle LOGO-Folds ergänzen
     macro = {
         "generator": "macro_avg",  # Zeilenname für den Durchschnitt
         "n_test_human": int(paired_df["n_test_human"].mean()),  # Durchschnittliche Anzahl menschlicher Test-Essays
@@ -222,32 +279,55 @@ def run_all() -> dict[str, pd.DataFrame]:
     shortcut_df = pd.DataFrame(shortcut_rows)  # Shortcut-Ergebnisse als DataFrame
     scores_df = pd.concat(score_frames, ignore_index=True)  # Alle Test-Scores (Random + 6 LOGO) untereinander kleben
 
-    # Alle 5 Ergebnisdateien im Ordner results/week2/ als CSV speichern
-    baseline_df.to_csv(RESULTS / "baseline_results.csv", index=False)
-    paired_df.to_csv(RESULTS / "paired_comparison.csv", index=False)
-    shortcut_df.to_csv(RESULTS / "shortcut_results.csv", index=False)
-    top_ngrams.to_csv(RESULTS / "top_ngrams.csv", index=False)
-    scores_df.to_csv(RESULTS / "test_scores.csv.gz", index=False, compression="gzip")  # Gzip-komprimiert, da groß
-
-    # Kompakte Übersichtstabelle für den gepaarten Vergleich (Random vs. LOGO) im Terminal ausgeben
-    print("\n--- Gepaarter Vergleich (TF-IDF + LR) ---")
-    cols_show = ["generator", "auc_random", "auc_logo", "delta_auc", "f1_random", "f1_logo", "tpr1_random", "tpr1_logo"]
-    print(paired_df[cols_show].round(4).to_string(index=False))
-
-    # Kompakte Pivot-Tabelle: ROC-AUC der 3 Shortcuts direkt neben TF-IDF + LR ausgeben
-    print("\n--- Shortcut-Vergleich (ROC-AUC) ---")
-    piv = shortcut_df.pivot(index="split", columns="model", values="roc_auc")  # Zeilen = Splits, Spalten = Shortcut-Modelle
-    piv["tfidf_lr"] = baseline_df.set_index("split")["roc_auc"]  # TF-IDF-Baseline als Vergleichsspalte daneben setzen
-    order = ["random"] + logo_cols  # Feste Reihenfolge: erst Random, dann die 6 LOGO-Folds
-    print(piv.loc[order].round(4).to_string())
-
-    # Alle Ergebnis-Tabellen zurückgeben (praktisch, wenn run_all() aus einem Notebook importiert wird)
     return {
-        "baseline": baseline_df,
-        "paired": paired_df,
-        "shortcuts": shortcut_df,
+        "baseline_results": baseline_df,
+        "paired_comparison": paired_df,
+        "shortcut_results": shortcut_df,
         "top_ngrams": top_ngrams,
+        "test_scores": scores_df,
     }
+
+
+def save_results(tables: dict[str, pd.DataFrame], directory: Path = RESULTS) -> None:
+    """Speichert alle Ergebnistabellen im Zielverzeichnis."""
+    directory.mkdir(parents=True, exist_ok=True)
+    for name, table in tables.items():
+        if name == "test_scores":
+            table.to_csv(directory / f"{name}.csv.gz", index=False, compression="gzip")
+        else:
+            table.to_csv(directory / f"{name}.csv", index=False)
+
+
+def run_all(
+    essays: pd.DataFrame | None = None,
+    save: bool = True,
+    directory: Path = RESULTS,
+    verbose: bool = True,
+) -> dict[str, pd.DataFrame]:
+    if essays is None:
+        essays = load_splits()
+    tables = evaluate_baseline(essays, verbose=verbose)
+    if save:
+        save_results(tables, directory=directory)
+
+    if verbose:
+        paired_df = tables["paired_comparison"]
+        shortcut_df = tables["shortcut_results"]
+        baseline_df = tables["baseline_results"]
+        logo_cols = [s for s in baseline_df["split"] if s.startswith("logo_")]
+
+        print("\n--- Gepaarter Vergleich (TF-IDF + LR) ---")
+        cols_show = ["generator", "auc_random", "auc_logo", "delta_auc",
+                     "f1_random", "f1_logo", "tpr1_random", "tpr1_logo"]
+        print(paired_df[cols_show].round(4).to_string(index=False))
+
+        print("\n--- Shortcut-Vergleich (ROC-AUC) ---")
+        piv = shortcut_df.pivot(index="split", columns="model", values="roc_auc")
+        piv["tfidf_lr"] = baseline_df.set_index("split")["roc_auc"]
+        order = ["random", *logo_cols]
+        print(piv.loc[order].round(4).to_string())
+
+    return tables
 
 
 if __name__ == "__main__":  # Wird nur ausgeführt, wenn die Datei direkt gestartet wird (nicht beim Importieren)

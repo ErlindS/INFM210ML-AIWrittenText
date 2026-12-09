@@ -7,37 +7,38 @@
 #
 # Milestone Week 2 (Kick-off-Folie 15):
 # 1. GPU-Umgebung für Week 3+ vorbereiten (`requirements-gpu.txt`, `src/check_gpu.py` für DACHS-Cluster / Colab)
-# 2. Baseline: **TF-IDF auf Zeichen-3–5-Grammen + Logistische Regression** (`src/baseline.py`)
+# 2. Baseline: **TF-IDF auf Zeichen-3–5-Grammen + Logistische Regression** (`src/tfidf.py`, `src/logistic_classifier.py`, `src/baseline.py`)
 # 3. Auswertung auf dem **Random-Split** und **allen 6 LOGO-Folds** (gepaarter Vergleich auf identischen Testzeilen)
 # 4. **Shortcut-Check:** Wie weit kommt man mit Textlänge allein (und Prompt allein)?
 #
-# Die eigentlichen Trainings- und Bootstrap-Läufe liegen reproduzierbar in `src/baseline.py` und speichern ihre Tabellen in `results/week2/`. Dieses Notebook lädt diese Ergebnisse (oder berechnet sie bei Bedarf neu), fasst alle Metriken zusammen und erzeugt die Abbildungen für `docs/slides/week2/figures/`.
+# Die modulare Trainings-, Validierungs- und Bootstrap-Pipeline liegt in `src/baseline.py` (`evaluate_baseline`, `save_results`) und speichert alle Tabellen in `results/week2/`. Dieses Notebook lädt gespeicherte Ergebnisse (oder berechnet sie mit `RECOMPUTE = True` bzw. für einen eigenen DataFrame neu), fasst alle Metriken zusammen und erzeugt die Abbildungen für `docs/slides/week2/figures/`.
 
 # In[1]:
 
 import sys
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 
 location = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 root = next(
     parent for parent in (location, *location.parents)
     if (parent / "src" / "data_utils.py").is_file()
 )
-sys.path.insert(0, str(root))
-sys.path.insert(0, str(root / "src"))
+if str(root) not in sys.path:
+    sys.path.insert(0, str(root))
+
+from src.baseline import evaluate_baseline, save_results
+from src.data_utils import load_splits
 
 RESULTS = root / "results" / "week2"
 FIGURES = root / "docs" / "slides" / "week2" / "figures"
 FIGURES.mkdir(parents=True, exist_ok=True)
 
-# Falls Ergebnisse noch nicht existieren, Baseline direkt ausführen
-if not (RESULTS / "paired_comparison.csv").exists():
-    from baseline import run_all
-    run_all()
+# Auf True setzen, um TF-IDF + LR, Bootstrap-KIs und Shortcuts vollständig neu zu berechnen
+RECOMPUTE = False
 
 NAMES = {
     "random": "Random (all)",
@@ -58,23 +59,40 @@ plt.rcParams["font.size"] = 8.5
 plt.rcParams["axes.spines.top"] = False
 plt.rcParams["axes.spines.right"] = False
 
-# ## 1. Baseline-Setup (TF-IDF + Logistische Regression)
+# ## 1. Baseline-Setup & Ausführung (TF-IDF + Logistische Regression)
 #
 # Die Baseline kombiniert die beiden Module `src/tfidf.py` und `src/logistic_classifier.py`
-# und wird über `src/baseline.py` auf dem Random-Split sowie allen 6 LOGO-Folds ausgewertet:
+# und wird über `evaluate_baseline()` in `src/baseline.py` auf dem Random-Split sowie allen `logo_*`-Folds ausgewertet:
 #
 # - **Features (`src/tfidf.py`):** `TfidfVectorizer(analyzer="char", ngram_range=(3, 5), lowercase=False, min_df=2)`
 # - **Klassifikator (`src/logistic_classifier.py`):** `LogisticRegression(C=1.0, l1_ratio=0.0, max_iter=1000)` (L2-Regularisierung)
-# - **Kein Leakage:** Der Vectorizer wird pro Fold **ausschließlich auf `train`** gefittet.
+# - **Kein Leakage:** Das Vokabular, die TF-IDF-Gewichte und die Regressionskoeffizienten werden pro Fold **ausschließlich auf `train`** gefittet.
 # - **Schwelle für F1:** Wird auf `val` gewählt (max. F1), nie auf `test`. In jedem LOGO-Fold ist der zurückgehaltene Generator weder in `train` noch in `val` → realistische „blinde“ Schwelle.
-# - **Gepaarter Vergleich:** Das Random-Modell wird zusätzlich auf den exakten Testzeilen jedes LOGO-Folds (`{human, g}`) ausgewertet. Der einzige Unterschied zwischen `random(g)` und `logo_<g>` ist, ob Generator *g* im Training gesehen wurde.
+# - **Gepaarter Vergleich (per `essay_id`):** Das Random-Modell wird auf den exakten Test-`essay_id`s jedes LOGO-Folds ausgewertet. Der einzige Unterschied zwischen `random(g)` und `logo_<g>` ist, ob Generator *g* im Training gesehen wurde.
+# - **Wiederverwendbarkeit auf anderen Datensätzen:** `load_splits()` lädt die vorbereiteten DAIGT-v2-Daten. Für einen anderen Datensatz genügt ein DataFrame mit `essay_id`, `text`, `label` (`0` = Mensch, `1` = KI), `prompt_name`, `random` und mindestens einer `logo_*`-Spalte (Werte: `train`, `val`, `test`, `unused`; LOGO-Testessays müssen Teilmenge des Random-Testsplits sein) – `validate_essays()` prüft diese Bedingungen automatisch.
 
 # In[2]:
 
-baseline_df = pd.read_csv(RESULTS / "baseline_results.csv")
-paired_df = pd.read_csv(RESULTS / "paired_comparison.csv")
-shortcut_df = pd.read_csv(RESULTS / "shortcut_results.csv")
-top_ngrams = pd.read_csv(RESULTS / "top_ngrams.csv")
+REQUIRED_RESULTS = (
+    "baseline_results.csv",
+    "paired_comparison.csv",
+    "shortcut_results.csv",
+    "top_ngrams.csv",
+)
+
+if RECOMPUTE or not all((RESULTS / name).exists() for name in REQUIRED_RESULTS):
+    essays = load_splits()
+    tables = evaluate_baseline(essays)
+    save_results(tables, RESULTS)
+    baseline_df = tables["baseline_results"]
+    paired_df = tables["paired_comparison"]
+    shortcut_df = tables["shortcut_results"]
+    top_ngrams = tables["top_ngrams"]
+else:
+    baseline_df = pd.read_csv(RESULTS / "baseline_results.csv")
+    paired_df = pd.read_csv(RESULTS / "paired_comparison.csv")
+    shortcut_df = pd.read_csv(RESULTS / "shortcut_results.csv")
+    top_ngrams = pd.read_csv(RESULTS / "top_ngrams.csv")
 
 baseline_df[["split", "roc_auc", "roc_auc_ci_lo", "roc_auc_ci_hi", "f1", "tpr@1%fpr", "threshold", "runtime_s"]].round(4)
 
@@ -82,7 +100,7 @@ baseline_df[["split", "roc_auc", "roc_auc_ci_lo", "roc_auc_ci_hi", "f1", "tpr@1%
 #
 # Auf dem Random-Split erreicht die TF-IDF-Baseline **ROC-AUC = 0.9992** (95 %-CI `[0.9987, 0.9996]`), **F1 = 0.9905** und **TPR @ 1 % FPR = 0.9931** (~70 s Laufzeit pro Fold auf CPU).
 #
-# Entscheidend ist der **gepaarte Vergleich pro zurückgehaltenem Generator**:
+# Entscheidend ist der **gepaarte Vergleich pro zurückgehaltenem Generator** (ein negativer Wert bei `delta_*` bedeutet einen Rückgang beim Wechsel zum LOGO-Modell):
 
 # In[3]:
 
@@ -92,10 +110,10 @@ paired_df[cols].round(4)
 
 # In[4]:
 
-# Plot 1: Random vs. LOGO pro Generator (ROC-AUC links, TPR@1%FPR rechts)
+# Plot 1: Random vs. LOGO pro Generator (ROC-AUC links, F1 rechts)
 gens = paired_df[paired_df["generator"] != "macro_avg"].sort_values("auc_logo", ascending=True).reset_index(drop=True)
 y = np.arange(len(gens))
-labels = [NAMES[g] for g in gens["generator"]]
+labels = [NAMES.get(g, g) for g in gens["generator"]]
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 2.85), sharey=True,
                                gridspec_kw={"width_ratios": [1.05, 1.05], "wspace": 0.14})
@@ -155,7 +173,7 @@ plt.show()
 
 auc_piv = shortcut_df.pivot(index="split", columns="model", values="roc_auc")
 auc_piv["tfidf_lr"] = baseline_df.set_index("split")["roc_auc"]
-order = ["random", "logo_claude", "logo_falcon", "logo_gpt", "logo_llama2", "logo_mistral", "logo_palm"]
+order = ["random", *sorted(s for s in auc_piv.index if s.startswith("logo_"))]
 auc_piv = auc_piv.loc[order, ["length_linear", "length_tree", "prompt", "tfidf_lr"]]
 auc_piv.round(4)
 
@@ -172,7 +190,7 @@ tpr_piv.round(4)
 # Plot 2: Shortcut-AUC (Länge linear, Länge nicht-linear, Prompt) vs. TF-IDF + LR
 plot_df = auc_piv.copy()
 y = np.arange(len(plot_df))
-row_labels = [NAMES[s] for s in plot_df.index]
+row_labels = [NAMES.get(s, s) for s in plot_df.index]
 
 fig, ax = plt.subplots(figsize=(6.8, 2.9))
 h = 0.19
@@ -218,4 +236,3 @@ pd.concat([
 #
 # - Abhängigkeiten für GPU-Fine-Tuning sind in `requirements-gpu.txt` hinterlegt (`torch`, `transformers`, `datasets`, `accelerate`, `sentencepiece`).
 # - `src/check_gpu.py` prüft PyTorch, CUDA, GPU-Modell/VRAM und optional einen Forward-Pass mit `microsoft/deberta-v3-small` (`--check-model`) — identisch nutzbar auf dem **HKA DACHS-Cluster** oder in **Google Colab**.
-
