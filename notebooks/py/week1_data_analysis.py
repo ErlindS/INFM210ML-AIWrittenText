@@ -37,7 +37,7 @@ sys.path.append("../src")   # damit Python unsere Module in src/ findet
 
 from data_utils import DATA, RAW_CSV, DATASET_SHA256, GENERATOR, load_raw, load_essays, get_fold
 from splits import make_splits, check, summarize, MIN_ESSAYS
-from metrics import choose_threshold, evaluate, bootstrap_auc_ci
+from utils.metrics import choose_threshold, evaluate, bootstrap_auc_ci
 
 FIGURES = Path("../docs/slides/week1/figures")   # Abbildungen für die Folien
 RESULTS = Path("../results/week1")               # Tabellen

@@ -25,7 +25,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from data_utils import SEED, get_fold, load_splits
 from logistic_classifier import make_logistic_classifier
-from metrics import bootstrap_auc_ci, choose_threshold, evaluate
+from utils.metrics import bootstrap_auc_ci, choose_threshold, evaluate
 from tfidf import make_tfidf_vectorizer
 
 RESULTS = Path(__file__).resolve().parent.parent / "results" / "week2"

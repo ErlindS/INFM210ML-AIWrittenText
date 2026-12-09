@@ -30,7 +30,7 @@ def tpr_at_fpr(y, score, max_fpr: float = 0.01) -> float:
 def evaluate(y, score, threshold: float) -> dict:
     y, score = np.asarray(y), np.asarray(score)
     return {
-        "roc_auc": float(roc_auc_score(y, score)),
+        "color="#E09F3E"roc_auc": float(roc_auc_score(y, score)),
         "f1": float(f1_score(y, score >= threshold)),
         "tpr@1%fpr": tpr_at_fpr(y, score, 0.01),
         "threshold": float(threshold),
