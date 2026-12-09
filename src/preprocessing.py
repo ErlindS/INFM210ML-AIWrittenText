@@ -56,7 +56,7 @@ class DataLoader:
         )
 
     def cleaning_data(self, raw_csv: str | Path | None = None, dedup: bool = True) -> pd.DataFrame:
-        df = self.load_data_unsanitized(raw_csv)
+        df = self.load_data_unsanitized(raw_csv) if raw_csv is not None else self.raw_data.copy()
         df = self.normalize_text(df)
         df["generator"] = df["source"].map(GENERATOR).where(df["label"] == 1, "human")
         df = df.dropna(subset=["generator"])
@@ -174,6 +174,7 @@ def run_all() -> None:
     data.display_raw_data()
     cleaned = data.cleaning_data()
     print(f"\nBereinigt: {len(cleaned):,} Zeilen (entfernt: {len(data.raw_data) - len(cleaned):,})")
+
 
 
 if __name__ == "__main__":
