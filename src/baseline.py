@@ -261,7 +261,7 @@ def run_tfidf(split_col: str = "random") -> float:
     val = df[df[split_col] == "val"]
     test = df[df[split_col] == "test"]
 
-    # 1. TF-IDF NUR auf train fitten (kein Leakage!), auf val/test nur transform
+    # 1. TF-IDF NUR auf train fitten
     vec = TfidfVectorizer(analyzer="char", ngram_range=(3, 5), lowercase=False, min_df=2)
     X_train = vec.fit_transform(train["text"])
     X_val = vec.transform(val["text"])
@@ -271,7 +271,7 @@ def run_tfidf(split_col: str = "random") -> float:
     clf = LogisticRegression(C=1.0, max_iter=1000)
     clf.fit(X_train, train["label"])
 
-    # 3. Wahrscheinlichkeiten für Klasse 1 (KI) -> wichtig für ROC-AUC!
+    # 3. ROC-AUC
     val_scores = clf.predict_proba(X_val)[:, 1]
     test_scores = clf.predict_proba(X_test)[:, 1]
 

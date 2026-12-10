@@ -58,5 +58,5 @@ fi
 
 echo "Job ${SLURM_ARRAY_JOB_ID:-?}_${SLURM_ARRAY_TASK_ID} -> $SPLIT  (Host: $(hostname))"
 nvidia-smi || true
-python src/check_gpu.py
+python src/utils/check_gpu.py
 python src/transformer.py "${ARGS[@]}"

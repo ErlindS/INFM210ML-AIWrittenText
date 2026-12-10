@@ -25,8 +25,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import auc as area_under, roc_curve
 
-from data_utils import SEED
-from metrics import evaluate
+from utils.metrics import evaluate
+
+SEED = 42
 
 ROOT = Path(__file__).resolve().parent.parent
 LR_SCORES = ROOT / "results" / "week2" / "test_scores.csv.gz"

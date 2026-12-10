@@ -26,10 +26,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from data_utils import SEED, get_fold, load_splits
-from metrics import bootstrap_auc_ci, choose_threshold, evaluate
+from utils.metrics import bootstrap_auc_ci, choose_threshold, evaluate
 
+SEED = 42
 REPO = Path(__file__).resolve().parent.parent
+DATA = Path(__file__).resolve().parent / "data"
 RESULTS = REPO / "results" / "week3"
 RUNS = RESULTS / "runs"
 SMOKE_RUNS = RESULTS / "smoke_runs"
@@ -40,6 +41,22 @@ SPLITS = ["random", "logo_claude", "logo_falcon", "logo_gpt", "logo_llama2", "lo
 
 N_BOOT = 1000
 SMOKE_SIZES = {"train": 200, "val": 100, "test": 100}
+
+
+def load_splits() -> pd.DataFrame:
+    """Lädt src/data/splits.csv (und ergänzt Text über preprocessing.DataLoader, falls nicht enthalten)."""
+    splits = pd.read_csv(DATA / "splits.csv")
+    if "text" in splits.columns:
+        splits["text"] = splits["text"].fillna("")
+        return splits
+    from preprocessing import RAW_CSV, DataLoader
+    essays = DataLoader(RAW_CSV).cleaning_data()
+    drop_cols = [c for c in ("label", "generator", "prompt_name") if c in splits.columns]
+    return essays.merge(splits.drop(columns=drop_cols), on="essay_id", validate="one_to_one")
+
+
+def get_fold(df: pd.DataFrame, split_col: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    return tuple(df[df[split_col] == part] for part in ("train", "val", "test"))
 
 
 # ----------------------------------------------------------------------

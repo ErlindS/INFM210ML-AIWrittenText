@@ -1,0 +1,421 @@
+% =====================================================================
+%  HKA Weekly-Präsentation – AI Lab (WS 26/27)
+%  Gruppe GlEr – Week 3 Check-in (11.12.2026)
+%  Abbildungen/Zahlen: src/transformer.py, src/compare_week3.py,
+%                      notebooks/week3_transformer.ipynb, results/week3/
+%
+%  Kompilieren:  latexmk -pdf week3.tex
+% =====================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------------------------------------------------------------------
+%  Pakete
+% ---------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[sfdefault]{plex-sans}
+\usepackage{plex-mono}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{tikz}
+\graphicspath{{figures/}}
+
+% ---------------------------------------------------------------------
+%  Metadaten
+% ---------------------------------------------------------------------
+\newcommand{\course}{AI Lab}
+\newcommand{\week}{Week 3}
+\newcommand{\groupname}{Group GlEr}
+\newcommand{\projecttopic}{Can we detect AI-written text?}
+
+\title{\course}
+\subtitle{\projecttopic}
+\author{Gleb Janickij \and Erlind Sejdiu}
+\institute{\groupname}
+\date{Check-in \textperiodcentered{} \week{} \textperiodcentered{} 11.12.2026}
+
+\newcommand{\footertext}{\course{} \textperiodcentered{} \groupname{} \textperiodcentered{} \week}
+
+% ---------------------------------------------------------------------
+%  Farben (wie Week 1 & 2 / HKA-Kick-off)
+% ---------------------------------------------------------------------
+\definecolor{hkaBlue}{HTML}{114F8E}
+\definecolor{hkaBlueTitle}{HTML}{0E5195}
+\definecolor{hkaRed}{HTML}{C7201A}
+\definecolor{hkaText}{HTML}{1E2936}
+\definecolor{hkaGray}{HTML}{495467}
+\definecolor{hkaLight}{HTML}{8A93A3}
+\definecolor{hkaRule}{HTML}{E1E6EB}
+\definecolor{hkaStripe}{HTML}{EEF0F1}
+\definecolor{hkaBg}{HTML}{FAFAF7}
+\definecolor{alertRed}{HTML}{C7201A}
+\definecolor{goodGreen}{HTML}{1B7A43}
+\colorlet{hkaRed}{hkaBlue}
+
+% ---------------------------------------------------------------------
+%  Beamer-Theme
+% ---------------------------------------------------------------------
+\usetheme{default}
+\setbeamersize{text margin left=12mm, text margin right=12mm}
+
+\setbeamercolor{background canvas}{bg=hkaBg}
+\setbeamercolor{normal text}{fg=hkaText}
+\setbeamercolor{structure}{fg=hkaBlue}
+\setbeamercolor{alerted text}{fg=hkaRed}
+\setbeamercolor{example text}{fg=hkaBlue}
+\setbeamercolor{frametitle}{fg=hkaBlue}
+\setbeamercolor{framesubtitle}{fg=hkaGray}
+\setbeamercolor{title}{fg=hkaBlueTitle}
+\setbeamercolor{subtitle}{fg=black}
+
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\footnotesize,series=\mdseries}
+\setbeamerfont{title}{size=\fontsize{38}{44}\selectfont,series=\bfseries}
+\setbeamerfont{subtitle}{size=\Large,series=\mdseries}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize items}{\raisebox{0.15ex}{\small\textcolor{hkaBlue}{\textbullet}}}
+\setbeamertemplate{itemize subitem}{\textcolor{hkaGray}{--}}
+\setlength{\leftmargini}{1.1em}
+
+% --- Kicker ---
+\makeatletter
+\newcommand{\hka@kicker}{}
+\newcount\hka@kickerframe
+\newcommand{\kicker}[1]{\gdef\hka@kicker{#1}%
+  \global\hka@kickerframe=\numexpr\c@framenumber+1\relax}
+\newcommand{\hka@printkicker}{%
+  \ifnum\c@framenumber=\hka@kickerframe\else\gdef\hka@kicker{}\fi
+  \ifx\hka@kicker\@empty
+    \def\hka@k{\insertsectionhead}%
+  \else
+    \let\hka@k\hka@kicker
+  \fi
+  \setbox0\hbox{\hka@k}%
+  \ifdim\wd0>0pt
+    {\usebeamercolor[fg]{alerted text}\footnotesize\bfseries
+     \MakeUppercase{\hka@k}}\par\vspace{1.0mm}%
+  \fi
+}
+\setbeamertemplate{frametitle}{%
+  \vspace*{2.5mm}%
+  \begin{minipage}[t]{\textwidth}
+    \hka@printkicker
+    {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+    \ifx\insertframesubtitle\@empty\else
+      \vspace{0.8mm}%
+      {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}%
+    \fi
+  \end{minipage}%
+  \vspace{1.2mm}%
+}
+\makeatother
+
+% --- Fußzeile ---
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox to \paperwidth{%
+    \hspace{12mm}%
+    {\scriptsize\color{hkaLight}\footertext}%
+    \hfill
+    {\scriptsize\color{hkaLight}\insertframenumber}%
+    \hspace{12mm}}%
+  \vspace{4.5mm}%
+}
+
+% --- Titelfolie ---
+\setbeamertemplate{title page}{%
+  \vfill
+  \centering
+  {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+  \vspace{4mm}
+  {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+  \vspace{8mm}
+  {\normalsize\color{black}\insertauthor\par}
+  \vspace{1.5mm}
+  {\small\color{hkaGray}\insertinstitute\par}
+  \vspace{1.5mm}
+  {\small\color{black}\insertdate\par}
+  \vfill
+}
+
+% --- Helfer (identisch zu Week 2) ---
+\newenvironment{kvtable}[1][1.2]{%
+  \footnotesize
+  \renewcommand{\arraystretch}{#1}%
+  \noindent\tabularx{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}X@{}}
+  \arrayrulecolor{hkaRule}\hline
+}{%
+  \endtabularx
+}
+\newcommand{\kv}[2]{\leavevmode{\scriptsize\bfseries\color{hkaBlue}\MakeUppercase{#1}} & \leavevmode #2 \\ \hline}
+\newcommand{\muted}[1]{{\color{hkaGray}#1}}
+\newcommand{\highlight}[1]{{\color{hkaBlue}#1}}
+\newcommand{\warn}[1]{{\color{alertRed}#1}}
+\newcommand{\good}[1]{{\color{goodGreen}#1}}
+
+\newcommand{\agendarule}{{\color{hkaRule}\rule{\linewidth}{0.4pt}}\par}
+\newcommand{\agendaitem}[3]{%
+  \vspace{0.9mm}%
+  \noindent\begin{minipage}[c]{14mm}
+    {\fontsize{18}{18}\selectfont\bfseries\color{hkaBlue}#1}
+  \end{minipage}%
+  \begin{minipage}[c]{\dimexpr\linewidth-14mm\relax}
+    {\large\bfseries #2}%
+    \if\relax\detokenize{#3}\relax\else\par\vspace{0.3mm}{\footnotesize\muted{#3}}\fi
+  \end{minipage}\par
+  \vspace{0.9mm}\agendarule}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------------------------------------------------
+\begingroup
+\setbeamertemplate{footline}{}
+\begin{frame}[noframenumbering]
+  \titlepage
+\end{frame}
+\endgroup
+
+% =====================================================================
+%  0 · Outline
+% =====================================================================
+\begin{frame}{Outline}{Task (Week 3): Fine-tune DistilRoBERTa (512 tokens), compare on random split \& diagnostics}
+  \vspace{1mm}
+  \agendarule
+  \agendaitem{01}{Fine-tuning setup}{}
+  \agendaitem{02}{Random-split results \& training curves}{}
+  \agendaitem{03}{Why does TF-IDF + LR reach 99.9\% AUC?}{}
+  \agendaitem{04}{Sharper metrics \& Kaggle benchmark}{}
+  \agendaitem{05}{Next steps}{}
+\end{frame}
+
+% =====================================================================
+%  1 · Fine-tuning setup
+% =====================================================================
+\begin{frame}{Fine-tuning setup}{Task: Fine-tune a transformer (max.\ 512 tokens) on the random split}
+  \vspace{-1mm}
+  \begin{kvtable}[1.4]
+    \kv{Model}{DistilRoBERTa (\texttt{distilbert/distilroberta-base}, 82M params)}
+    \kv{Input}{Subword tokens, head-truncation to 512 tokens (\texttt{</s>} preserved)}
+    \kv{Training}{Full random split (30{,}481 essays); AdamW, lr $2\times 10^{-5}$, batch 16, 2 epochs, fp16}
+    \kv{Selection}{Best checkpoint by \texttt{val} ROC-AUC; F1 threshold on \texttt{val}}
+    \kv{Hardware}{DACHS cluster (NVIDIA L40S): 175.8\,s vs.\ 70.8\,s CPU baseline}
+  \end{kvtable}
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 2: Fine-tuning setup) ---
+% - DistilRoBERTa instead of DeBERTa-v3-small: ~2x faster and fp16-stable.
+% - Full random split fits in < 3 min on L40S -> no subsampling needed.
+% - Truncation caveat (check in Week 4): 38.0% of human test essays exceed
+%   512 tokens vs. only 10.2% of AI essays.
+
+% =====================================================================
+%  2 · Random-split results (paired table)
+% =====================================================================
+\begin{frame}{Random-split results: RoBERTa vs.\ Baseline}{Paired comparison on identical 8{,}709 test essays (1{,}000$\times$ bootstrap)}
+  \vspace{-1mm}
+  \centering\footnotesize
+  Errors at val threshold drop from \textbf{66} to \textbf{24} (\good{\textbf{$-$64\%}})
+
+  \vspace{4mm}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.30}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Metric} & \textbf{TF-IDF + LR} & \textbf{DistilRoBERTa} & \textbf{$\Delta$ (RoB $-$ LR)} & \textbf{95\% CI ($\Delta$)} \\
+    \midrule
+    ROC-AUC           & 0.9992 & \highlight{\textbf{0.9998}} & \good{$+$0.0006} & [$+$0.0002, $+$0.0011] \\
+    F1 (val threshold)& 0.9905 & \highlight{\textbf{0.9966}} & \good{$+$0.0060} & [$+$0.0040, $+$0.0083] \\
+    TPR @ 1\% FPR     & 0.9931 & \highlight{\textbf{0.9980}} & \good{$+$0.0049} & [$+$0.0026, $+$0.0083] \\
+    \rowcolor{hkaStripe}
+    TPR @ 0.1\% FPR   & 0.9786 & \highlight{\textbf{0.9943}} & \good{$+$0.0157} & --- \\
+    \rowcolor{hkaStripe}
+    Log-Loss          & 0.0530 & \highlight{\textbf{0.0303}} & \good{$-$0.0227} & --- \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 3: Random-split results) ---
+% - Significant improvement on all three core metrics (95% CI excludes 0).
+% - Confusion at val threshold (LR = 0.452, RoBERTa = 0.9998):
+%   * Missed AI (FN): 47 -> 17 (Llama 2: 15 -> 1; Mistral: 18 -> 13 of 17).
+%   * Humans flagged as AI (FP): 19 -> 7.
+% - Relative reduction: -75% ranking error (1 - AUC), -43% Log-Loss.
+
+% =====================================================================
+%  3 · Error reduction (Figure)
+% =====================================================================
+\begin{frame}{Error reduction on the random split}{Error rates ($1 - \text{metric}$) and counts on identical 8{,}709 test essays}
+  \vfill
+  \centering
+  \includegraphics[width=0.95\linewidth,height=5.3cm,keepaspectratio]{random_errors.pdf}
+  \vfill
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 4: Error reduction plot) ---
+% - Both models are near 1.0 AUC; plotting error rates makes the ~64-75%
+%   relative error drop clear.
+% - Remaining misses are concentrated in Mistral (13/17 FN).
+
+% =====================================================================
+%  4 · Training curves (Figure)
+% =====================================================================
+\begin{frame}{Training curves (Random split)}{Cross-entropy loss and validation ROC-AUC across 2 epochs}
+  \vfill
+  \centering
+  \includegraphics[width=0.95\linewidth,height=5.3cm,keepaspectratio]{training_curves_random.pdf}
+  \vfill
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 5: Training curves) ---
+% - Train loss drops from 0.69 to ~0.05 within the first 0.2 epochs.
+% - Epoch 1: Val-AUC is already 0.9994, but Val-Loss is still 0.35
+%   (good ranking, poorly calibrated over-confident errors).
+% - Epoch 2: Val-Loss drops to 0.03, Val-AUC reaches 0.9999 (best checkpoint).
+% - All 7 splits (random + 6 LOGO) already trained on DACHS (~2.5-2.9 min each).
+
+% =====================================================================
+%  5 · Leakage check (verified clean pipeline)
+% =====================================================================
+\begin{frame}{Leakage check: verified clean pipeline}{Even with strict train/val/test isolation, simple TF-IDF + LR still reaches 0.9992 AUC}
+  \vspace{-1mm}
+  \begin{kvtable}[1.38]
+    \kv{Deduplication}{0 exact overlaps \& 0 near-duplicate pairs ($\cos > 0.90$) across all splits}
+    \kv{Feature fit}{\texttt{TfidfVectorizer} fit strictly on \texttt{train}; \texttt{transform} only on \texttt{val}/\texttt{test}}
+    \kv{Thresholding}{Decision threshold \& best checkpoint selected strictly on \texttt{val}}
+    \kv{LOGO / LOPO}{0 held-out generator rows in \texttt{train}/\texttt{val}; unseen-prompt AUC 0.996--0.999}
+  \end{kvtable}
+
+  \vspace{4mm}
+  \centering\footnotesize\muted{Verified on \texttt{src/data/splits.csv} (43{,}545 unique essays): strict \texttt{run\_tfidf} still yields \highlight{\textbf{0.9992}} Test AUC.}
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 6: Leakage check) ---
+% - Before explaining *why* a linear model reaches 0.9992, we ruled out
+%   trivial data leakage (the first suspect whenever a baseline hits 99.9%).
+% - All 4 checks verified programmatically on splits.csv & near_duplicates.csv:
+%   0 exact duplicates, 0 cross-split near-duplicates (1,311 removed before
+%   splitting), fit_transform on train only, val-only thresholding.
+% - Therefore the 0.9992 AUC is NOT a pipeline bug -> next slide shows the real cause.
+
+% =====================================================================
+%  6 · Why does TF-IDF + LR reach 99.9% AUC?
+% =====================================================================
+\begin{frame}{Why does TF-IDF + LR reach 99.9\% AUC?}{Ablation study on DAIGT v2 (random split + prompt controls)}
+  \vspace{-1mm}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{7pt}
+  \renewcommand{\arraystretch}{1.28}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Logistic regression ablation} & \textbf{Features} & \textbf{ROC-AUC} \\
+    \midrule
+    Baseline: char 3--5-grams (case-sensitive)    & 403{,}893 & 0.9992 \\
+    Common lowercase words (\texttt{min\_df=50})  & 5{,}763   & \highlight{\textbf{0.9991}} \\
+    \quad without top 1{,}000 predictive words    & 4{,}763   & 0.9824 \\
+    Top-50 function words only                    & 50        & 0.9533 \\
+    14 handcrafted style / format features        & 14        & 0.9656 \\
+    \midrule
+    Within-prompt mean (15 prompts)               & 403{,}893 & 0.9993 \\
+    Leave-One-Prompt-Out (unseen topic)           & 5{,}763   & 0.996--0.999 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{3.5mm}
+  \footnotesize\muted{Not a prompt shortcut --- driven by a pervasive \textbf{student (PERSUADE) vs.\ LLM} style gap.}
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 6: Why 99.9% AUC?) ---
+% - 404k parameters (~13x training docs) -> high-dim linear separability.
+% - Even stripping ALL punctuation, casing, newlines, emojis & rare typos
+%   (min_df=50 lowercase words) still gives 0.9991 AUC (and 0.9824 after
+%   dropping the top 1,000 words -> highly redundant signal).
+% - Concrete student vs. LLM style cues (99.7% human = PERSUADE school essays):
+%   * Commas/100w: 3.2 human vs. 6.0 AI; avg word len 5.53 vs. 6.10
+%   * "because": 75% human vs. 20% AI; "in conclusion": 19% vs. 53%
+%   * Lowercase " i " (20% vs. 0.3%), missing apostrophes dont/cant (23% vs. 0.3%)
+% - Collection artifacts add the final push: GENERIC_NAME (10.1% vs. 0.1%),
+%   single \n (0% vs. 9.9%), emojis & chat preambles ("Sure thing!").
+
+% =====================================================================
+%  6 · Sharper metrics (logo_llama2 preview)
+% =====================================================================
+\begin{frame}{Sharper metrics: breaking the 99\% ceiling}{Preview on hardest LOGO fold (\texttt{logo\_llama2}) where Llama 2 imitates student style}
+  \vspace{1mm}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{7pt}
+  \renewcommand{\arraystretch}{1.30}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Metric (\texttt{logo\_llama2})} & \textbf{TF-IDF + LR} & \textbf{DistilRoBERTa} & \textbf{$\Delta$ (RoB $-$ LR)} \\
+    \midrule
+    ROC-AUC           & 0.9868 & \highlight{\textbf{0.9968}} & $+$0.0101 \\
+    PR-AUC            & 0.9491 & \highlight{\textbf{0.9902}} & \good{\textbf{$+$0.0411}} \\
+    F1 (val threshold)& 0.8442 & \highlight{\textbf{0.9687}} & \good{\textbf{$+$0.1246}} \\
+    TPR @ 1\% FPR     & 0.8321 & \highlight{\textbf{0.9762}} & \good{\textbf{$+$0.1441}} \\
+    \rowcolor{hkaStripe}
+    TPR @ 0.1\% FPR   & 0.6028 & \highlight{\textbf{0.8797}} & \good{\textbf{$+$0.2769}} \\
+    Log-Loss          & 0.1086 & \highlight{\textbf{0.0648}} & \good{\textbf{$-$0.0438}} \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 7: Sharper metrics) ---
+% - Near 0.99+, ROC-AUC suffers from a ceiling effect (+1.0 pp looks small).
+% - Low-FPR detection (TPR @ 0.1% FPR, <= 1 false accusation per 1,000 human
+%   essays) jumps +27.7 pp; PR-AUC +4.1 pp; Log-Loss drops -40%.
+
+% =====================================================================
+%  7 · External check: Kaggle Late Submission
+% =====================================================================
+\begin{frame}{External check: Kaggle Late Submission}{Same DistilRoBERTa model (trained on DAIGT v2) evaluated on the hidden Kaggle test set}
+  \vspace{1mm}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{8pt}
+  \renewcommand{\arraystretch}{1.32}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Evaluation split (DistilRoBERTa)} & \textbf{ROC-AUC} & \textbf{Drop vs.\ Random} \\
+    \midrule
+    DAIGT v2 --- Random split                 & \highlight{\textbf{0.9998}} & --- \\
+    DAIGT v2 --- LOGO (min:\ Mistral)         & 0.9959                      & $-$0.0039 \\
+    \rowcolor{hkaStripe}
+    Kaggle Public LB (hidden test)            & \warn{\textbf{0.7454}}      & \warn{$-$0.2544} \\
+    \rowcolor{hkaStripe}
+    Kaggle Private LB (hidden test)           & \warn{\textbf{0.6292}}      & \warn{$-$0.3706} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{4.5mm}
+  \footnotesize\muted{High local CV \& LOGO within DAIGT v2 do \textbf{not} guarantee out-of-distribution generalization.}
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 9: Kaggle Late Submission) ---
+% - Reference: Kaggle 1st place (rbiswasfc/llm-detect-ai, 160k diverse mix +
+%   ensemble) = 0.9878 Private LB; 2nd place (Guanshuo Xu, discussion/470395)
+%   = 0.9834 Private LB (fine-tuned open LLMs on student essays to mimic style
+%   & spelling quirks).
+% - Why DistilRoBERTa collapses (-25.4 pp Public, -37.1 pp Private):
+%   * Over-confident fit to DAIGT v2 domain (val threshold = 0.9998).
+%   * Hidden Kaggle test set has unseen prompts (5/7 new), unseen LLMs,
+%     student-style variation & text perturbations reported in top write-ups.
+% - Methodological decision: keep our main LOGO benchmark on UNMODIFIED
+%   essays, and use Kaggle Late Submissions as an external OOD stress test.
+
+% =====================================================================
+%  8 · Next steps
+% =====================================================================
+\begin{frame}{Next steps}{Task (Week 4): Full LOGO evaluation of DistilRoBERTa vs.\ baseline \& error analysis}
+  \vspace{2mm}
+  \small
+  \textbf{Week 4 (Check-in 18.12.)}
+  \vspace{2mm}
+  \begin{itemize}\setlength{\itemsep}{2.5mm}
+    \item Evaluate all 6 LOGO folds (DistilRoBERTa vs.\ TF-IDF + LR) with sharper metrics
+    \item Check 512-token truncation shortcut \& unmodified prefix-length curves (50--200 words)
+    \item Analyze calibration and threshold drift (\texttt{val} threshold $\approx 0.9998$)
+    \item Submit TF-IDF + LR to Kaggle Late Submission vs.\ DistilRoBERTa (0.6292 Private LB)
+  \end{itemize}
+\end{frame}
+
+\end{document}
