@@ -216,6 +216,36 @@
 %   512 tokens vs. only 10.2% of AI essays.
 
 % =====================================================================
+%  3 · Error reduction (Figure)
+% =====================================================================
+\begin{frame}{Error reduction on the random split}
+  \vfill
+  \centering
+  \includegraphics[width=0.95\linewidth,height=5.3cm,keepaspectratio]{random_errors.pdf}
+  \vfill
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 4: Error reduction plot) ---
+% - Both models are near 1.0 AUC; plotting error rates makes the ~64-75%
+%   relative error drop clear.
+% - Remaining misses are concentrated in Mistral (13/17 FN).
+
+% =====================================================================
+%  4 · Training curves (Figure)
+% =====================================================================
+\begin{frame}{Training curves (Random split)}
+  \vfill
+  \centering
+  \includegraphics[width=0.95\linewidth,height=5.3cm,keepaspectratio]{training_curves_random.pdf}
+  \vfill
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 5: Training curves) ---
+% - Train loss drops from 0.69 to ~0.05 within the first 0.2 epochs.
+% - Epoch 1: Val-AUC is already 0.9994, but Val-Loss is still 0.35
+%   (good ranking, poorly calibrated over-confident errors).
+% - Epoch 2: Val-Loss drops to 0.03, Val-AUC reaches 0.9999 (best checkpoint).
+% - All 7 splits (random + 6 LOGO) already trained on DACHS (~2.5-2.9 min each).
+
+% =====================================================================
 %  2 · Random-split results (paired table)
 % =====================================================================
 \begin{frame}{Random-split results: RoBERTa vs.\ Baseline}{Paired comparison on identical 8{,}709 test essays (1{,}000$\times$ bootstrap)}
@@ -247,36 +277,6 @@
 %   * Missed AI (FN): 47 -> 17 (Llama 2: 15 -> 1; Mistral: 18 -> 13 of 17).
 %   * Humans flagged as AI (FP): 19 -> 7.
 % - Relative reduction: -75% ranking error (1 - AUC), -43% Log-Loss.
-
-% =====================================================================
-%  3 · Error reduction (Figure)
-% =====================================================================
-\begin{frame}{Error reduction on the random split}{Error rates ($1 - \text{metric}$) and counts on identical 8{,}709 test essays}
-  \vfill
-  \centering
-  \includegraphics[width=0.95\linewidth,height=5.3cm,keepaspectratio]{random_errors.pdf}
-  \vfill
-\end{frame}
-% --- Notizen zum Nachlesen (Folie 4: Error reduction plot) ---
-% - Both models are near 1.0 AUC; plotting error rates makes the ~64-75%
-%   relative error drop clear.
-% - Remaining misses are concentrated in Mistral (13/17 FN).
-
-% =====================================================================
-%  4 · Training curves (Figure)
-% =====================================================================
-\begin{frame}{Training curves (Random split)}{Cross-entropy loss and validation ROC-AUC across 2 epochs}
-  \vfill
-  \centering
-  \includegraphics[width=0.95\linewidth,height=5.3cm,keepaspectratio]{training_curves_random.pdf}
-  \vfill
-\end{frame}
-% --- Notizen zum Nachlesen (Folie 5: Training curves) ---
-% - Train loss drops from 0.69 to ~0.05 within the first 0.2 epochs.
-% - Epoch 1: Val-AUC is already 0.9994, but Val-Loss is still 0.35
-%   (good ranking, poorly calibrated over-confident errors).
-% - Epoch 2: Val-Loss drops to 0.03, Val-AUC reaches 0.9999 (best checkpoint).
-% - All 7 splits (random + 6 LOGO) already trained on DACHS (~2.5-2.9 min each).
 
 % =====================================================================
 %  5 · Leakage check (verified clean pipeline)
