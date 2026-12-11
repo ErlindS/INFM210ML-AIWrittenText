@@ -1,7 +1,7 @@
 # Fdb version 4
-["pdflatex"] 1796974376.18583 "/home/debian/Repo/INFM210ML-AIWrittenText/docs/slides/week3/week3.tex" "week3.pdf" "week3" 1796974376.92862 0
+["pdflatex"] 1796974522.70551 "/home/debian/Repo/INFM210ML-AIWrittenText/docs/slides/week3/week3.tex" "week3.pdf" "week3" 1796974523.56328 0
   "/etc/texmf/web2c/texmf.cnf" 1790850069.28621 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/debian/Repo/INFM210ML-AIWrittenText/docs/slides/week3/week3.tex" 1796974376.01576 17976 beb615ba6e42030d360c3329f887e328 ""
+  "/home/debian/Repo/INFM210ML-AIWrittenText/docs/slides/week3/week3.tex" 1796974522.51415 17880 6e9ac85b871f25efc93b6bcefa715fc2 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/plex/plx_3xjvyq.enc" 1696275787 3162 12cbce33a099ce909baa11daed041a1a ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/plex/plx_gmchnq.enc" 1696275787 2943 ee6b3a9e5cd615f56518e8112fb3c657 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/plex/plx_i3ioen.enc" 1696275787 2797 efb888f37413edb5b58931b58813f771 ""
@@ -252,11 +252,11 @@
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1792404036 3346419 c930238029d55118b205a222aca9df16 ""
   "figures/random_errors.pdf" 1796973211.69648 26183 8ec7e14ca581b6abbc75508eec4067b7 ""
   "figures/training_curves_random.pdf" 1796973212.20049 28435 cabe2e0d21341d4fef9c9bfbd38e115a ""
-  "week3.aux" 1796974376.86778 1969 b37fbe9c67a57ecd25a877817e2a3021 "pdflatex"
-  "week3.nav" 1796974376.86778 1202 1d50c3857c7a64ab3c9b4eb4b26f9a97 "pdflatex"
-  "week3.out" 1796974376.64777 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "week3.tex" 1796974376.01576 17976 beb615ba6e42030d360c3329f887e328 ""
-  "week3.vrb" 1796974376.80778 789 4eff5fe3b71761a1b8cbfc0cfc68f45f "pdflatex"
+  "week3.aux" 1796974523.50217 1969 b37fbe9c67a57ecd25a877817e2a3021 "pdflatex"
+  "week3.nav" 1796974523.50217 1202 1d50c3857c7a64ab3c9b4eb4b26f9a97 "pdflatex"
+  "week3.out" 1796974523.29016 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "week3.tex" 1796974522.51415 17880 6e9ac85b871f25efc93b6bcefa715fc2 ""
+  "week3.vrb" 1796974523.44217 789 4eff5fe3b71761a1b8cbfc0cfc68f45f "pdflatex"
   (generated)
   "week3.aux"
   "week3.log"
