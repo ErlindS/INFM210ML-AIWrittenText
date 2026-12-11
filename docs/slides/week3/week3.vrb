@@ -1,0 +1,17 @@
+\frametitle{Leakage check: verified clean pipeline}
+\vfill
+  \centering
+  \begin{tikzpicture}
+    \node[fill=hkaStripe, draw=hkaRule, rounded corners=3pt, inner sep=12pt, text width=0.94\linewidth] {
+      \ttfamily\fontsize{7.8}{12.5}\selectfont
+      train = df[df[split] == "train"]\\
+      test\ \ = df[df[split] == "test"]\\[6pt]
+      vec = TfidfVectorizer(analyzer="char", ngram\_range=(3, 5), lowercase=False)\\
+      X\_train = vec.\textbf{fit\_transform}(train["text"])\\
+      X\_test\ \ = vec.\textbf{transform}(test["text"])\\[6pt]
+      clf = LogisticRegression(C=1.0).fit(X\_train, train["label"])\\
+      scores = clf.predict\_proba(X\_test)[:, 1]\\
+      auc = roc\_auc\_score(test["label"], scores)\quad \textcolor{hkaBlue}{\# 0.9992}
+    };
+  \end{tikzpicture}
+  \vfill

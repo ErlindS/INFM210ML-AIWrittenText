@@ -25,7 +25,7 @@ from matplotlib.lines import Line2D
 location = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 root = next(
     parent for parent in (location, *location.parents)
-    if (parent / "src" / "data_utils.py").is_file()
+    if (parent / "src" / "transformer.py").is_file()
 )
 sys.path.insert(0, str(root))
 sys.path.insert(0, str(root / "src"))
@@ -130,11 +130,11 @@ pd.DataFrame(missed).fillna(0).astype(int).rename_axis("FN nach Generator")
 
 # Plot 1: Fehlerraten (links) und Fehleranzahl (rechts), beide Modelle
 err = pd.DataFrame({
-    name: [1 - comp[f"auc_{k}"], 1 - comp[f"f1_{k}"], 1 - comp[f"tpr1_{k}"]]
+    name: [1 - comp[f"auc_{k}"], 1 - comp[f"f1_{k}"]]
     for name, k in [("TF-IDF + LR", "lr"), ("DistilRoBERTa", "rob")]
-}, index=["1 − ROC-AUC", "1 − F1", "FNR @ 1 % FPR"])
+}, index=["1 − ROC-AUC", "1 − F1"])
 
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 2.5), gridspec_kw={"width_ratios": [1.25, 1], "wspace": 0.45})
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.2, 2.35), gridspec_kw={"width_ratios": [1.1, 1], "wspace": 0.78})
 y = np.arange(len(err))[::-1]
 h = 0.36
 for j, name in enumerate(COLORS):
