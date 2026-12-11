@@ -253,7 +253,6 @@
 \begin{frame}{Random-split results: RoBERTa vs.\ Baseline}
   \vspace{-1mm}
   \centering\footnotesize
-  Errors at val threshold drop from \textbf{66} to \textbf{24} (\good{\textbf{$-$64\%}})
 
   \vspace{4mm}
   \centering\scriptsize
@@ -261,10 +260,10 @@
   \renewcommand{\arraystretch}{1.30}
   \begin{tabular}{@{}lrrrr@{}}
     \toprule
-    \textbf{Metric} & \textbf{TF-IDF + LR} & \textbf{DistilRoBERTa} & \textbf{$\Delta$ (RoB $-$ LR)} & \textbf{95\% CI ($\Delta$)} \\
+    \textbf{Metric} & \textbf{TF-IDF + LR} & \textbf{DistilRoBERTa} & \textbf{$\Delta$ (RoB $-$ LR)}\\
     \midrule
-    ROC-AUC           & 0.9992 & \highlight{\textbf{0.9998}} & \good{$+$0.0006} & [$+$0.0002, $+$0.0011] \\
-    F1 (val threshold)& 0.9905 & \highlight{\textbf{0.9966}} & \good{$+$0.0060} & [$+$0.0040, $+$0.0083] \\
+    ROC-AUC           & 0.9992 & \highlight{\textbf{0.9998}} & \good{$+$0.0006}  \\
+    F1 (val threshold)& 0.9905 & \highlight{\textbf{0.9966}} & \good{$+$0.0060}  \\
     \rowcolor{hkaStripe}
     Log-Loss          & 0.0530 & \highlight{\textbf{0.0303}} & \good{$-$0.0227} & --- \\
     \bottomrule
@@ -305,40 +304,39 @@
 %   * 0 near-duplicate pairs (cos > 0.90) left across splits (1,311 removed)
 %   * 0 held-out generator rows in LOGO train/val
 %   * TfidfVectorizer fit strictly on train; F1 threshold & best epoch on val only
-% - Next slide tests controlled modifications (ablations) to find the real driver.
+% - Next slide verifies this empirically with a label permutation test
+%   (src/baseline.py: run_label_permutation_test).
 
 % =====================================================================
-%  6 · Why does TF-IDF + LR reach 99.9% AUC? (Ablations)
+%  6 · Sanity check: Label permutation test
 % =====================================================================
-\begin{frame}{Why does TF-IDF + LR reach 99.9\% AUC?}
+\begin{frame}{Sanity check: label permutation test}
   \vspace{-1mm}
   \centering\scriptsize
-  \setlength{\tabcolsep}{7pt}
+  \setlength{\tabcolsep}{9pt}
   \renewcommand{\arraystretch}{1.28}
-  \begin{tabular}{@{}lrr@{}}
+  \begin{tabular}{@{}lr@{}}
     \toprule
-    \textbf{Logistic regression ablation} & \textbf{Features} & \textbf{ROC-AUC} \\
+    \textbf{TF-IDF + LR (\texttt{random} split, char 3--5-grams)} & \textbf{Test ROC-AUC} \\
     \midrule
-    Baseline: char 3--5-grams (case-sensitive)    & 403{,}893 & 0.9992 \\
-    Common lowercase words (\texttt{min\_df=50})  & 5{,}763   & \highlight{\textbf{0.9991}} \\
-    \quad without top 1{,}000 predictive words    & 4{,}763   & 0.9824 \\
-    Top-50 function words only                    & 50        & 0.9533 \\
-    14 handcrafted style / format features        & 14        & 0.9656 \\
+    Original training labels                          & \highlight{\textbf{0.9992}} \\
     \midrule
-    Within-prompt mean (15 prompts)               & 403{,}893 & 0.9993 \\
-    Leave-One-Prompt-Out (unseen topic)           & 5{,}763   & 0.996--0.999 \\
+    Permuted training labels (run 1)                  & 0.4753 \\
+    Permuted training labels (run 2)                  & 0.4966 \\
+    Permuted training labels (run 3)                  & 0.4962 \\
+    Permuted training labels (run 4)                  & 0.5035 \\
+    Permuted training labels (run 5)                  & 0.5059 \\
+    \rowcolor{hkaStripe}
+    \textbf{Permutation mean $\pm$ std (5 runs)}      & \good{\textbf{0.4955 $\pm$ 0.0108}} \\
     \bottomrule
   \end{tabular}
 \end{frame}
-% --- Notizen zum Nachlesen (Folie 7: Why 99.9% AUC?) ---
-% - Even stripping ALL punctuation, casing, newlines, emojis & rare typos
-%   (min_df=50 lowercase words) still gives 0.9991 AUC (and 0.9824 after
-%   dropping the top 1,000 words -> highly redundant signal).
-% - Student vs. LLM cues (99.7% human = PERSUADE school essays):
-%   * Commas/100w: 3.2 vs. 6.0; "because": 75% vs. 20%; "in conclusion": 19% vs. 53%
-%   * Lowercase " i " (20% vs. 0.3%), missing apostrophes dont/cant (23% vs. 0.3%)
-% - Collection artifacts add the final push: GENERIC_NAME (10.1% vs. 0.1%),
-%   single \n (0% vs. 9.9%), emojis & chat preambles.
+% --- Notizen zum Nachlesen (Folie 7: Label permutation test) ---
+% - Code: src/baseline.py: run_label_permutation_test (5 seeds, random split).
+% - TF-IDF (char 3-5-grams, min_df=2) fit once on train; y_train randomly
+%   permuted 5x before fitting LogisticRegression; evaluated on true y_test.
+% - Result: 0.4955 +/- 0.0108 (chance level = 0.50) vs. 0.9992 with real labels.
+% - Confirms the high AUC is not caused by target leakage or an evaluation bug.
 
 % =====================================================================
 %  7 · External check: Kaggle competition comparison
@@ -392,22 +390,24 @@
 %   alongside ROC-AUC for Week 4 (e.g. TPR@0.1%FPR, PR-AUC, Log-Loss, ECE)?
 
 % =====================================================================
-%  9 · Next steps: scoping our research question
+%  9 · Next steps: Week 4 (Unseen generators)
 % =====================================================================
-\begin{frame}{Next steps: scoping our research question}
+\begin{frame}{Next steps: Week 4 (Check-in 18.12.)}
   \vspace{-1mm}
-  \begin{kvtable}[1.35]
-    \kv{1. Raw AI text}{Standard LOGO benchmark on unmodified DAIGT v2 + stretch goal (full 6-fold analysis, truncation \& prefix-length checks)}
-    \kv{2. Edited / noisy AI}{Adapt training data to harder, student-like / typo-perturbed AI essays (analogous to SlimPajama + domain adaptation)}
-    \kv{3. Kaggle LB focus}{Reproduce top competition write-ups (diverse corpora like DAIGT v4 / SlimPajama + ensembles) to close the OOD gap}
-    \kv{Metrics (all)}{Discuss sharper evaluation metrics beyond ROC-AUC (\texttt{TPR@0.1\%FPR}, \texttt{PR-AUC}, \texttt{Log-Loss} / calibration)}
+  \begin{kvtable}[1.4]
+    \kv{LOGO Transformer}{Run leave-one-generator-out for DistilRoBERTa across all 6 held-out generators}
+    \kv{Generalisation table}{Compare both detectors (TF-IDF + LR vs.\ DistilRoBERTa), one row per held-out generator, including drop vs.\ random split}
+    \kv{Error analysis}{Inspect concrete error examples: which essays fool the detector?}
+    \kv{Open discussion}{Follow-up directions \& additional metrics based on what we agree on in today's check-in}
   \end{kvtable}
 \end{frame}
-% --- Notizen zum Nachlesen (Folie 10: Next steps / Discussion) ---
-% - Goal of check-in discussion: sharpen the research question before Week 4.
-% - Track 1 (raw AI texts) cleanly satisfies the course milestones + stretch
-%   goal on controlled data; Track 2/3 address the real-world OOD collapse
-%   revealed by our Kaggle Late Submissions (0.595 / 0.629).
-% - All 6 DistilRoBERTa LOGO folds are already trained on DACHS for Week 4.
+% --- Notizen zum Nachlesen (Folie 10: Next steps / Week 4) ---
+% - Week 4 milestone (Unseen generators, Check-in 18.12.):
+%   * Leave-one-generator-out for the transformer (all 6 folds).
+%   * Generalisation table: both detectors, one row per held-out generator,
+%     plus drop vs. random split.
+%   * Error analysis with concrete examples of essays that fool the detector.
+% - Plus whatever additional metrics / OOD directions we decide in today's
+%   check-in discussion.
 
 \end{document}

@@ -1,9 +1,9 @@
-PWD /home/debian/Repo/INFM210ML-AIWrittenText/docs/slides/week3
+PWD /home/debian/repo/INFM210ML-AIWrittenText/docs/slides/week3
 INPUT /etc/texmf/web2c/texmf.cnf
 INPUT /usr/share/texmf/web2c/texmf.cnf
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
 INPUT /var/lib/texmf/web2c/pdftex/pdflatex.fmt
-INPUT /home/debian/Repo/INFM210ML-AIWrittenText/docs/slides/week3/week3.tex
+INPUT week3.tex
 OUTPUT week3.log
 INPUT /usr/share/texlive/texmf-dist/tex/latex/beamer/beamer.cls
 INPUT /usr/share/texlive/texmf-dist/tex/latex/beamer/beamer.cls
@@ -495,9 +495,6 @@ INPUT ./figures/training_curves_random.pdf
 INPUT ./figures/training_curves_random.pdf
 INPUT ./figures/training_curves_random.pdf
 INPUT ./figures/training_curves_random.pdf
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-Bold-tlf-t1.tfm
-INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexSans-Bold-tlf-t1.vf
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-Bold-tlf-t1--base.tfm
 OUTPUT week3.vrb
 INPUT ./week3.vrb
 INPUT ./week3.vrb
@@ -509,9 +506,9 @@ INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexMono-tlf-t1.vf
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexMono-tlf-t1--base.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexMono-Bold-tlf-t1.vf
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexMono-Bold-tlf-t1--base.tfm
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexMono-tlf-t1.tfm
-INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexMono-tlf-t1.vf
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexMono-tlf-t1--base.tfm
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexMono-Bold-tlf-t1.tfm
+INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexMono-Bold-tlf-t1.vf
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexMono-Bold-tlf-t1--base.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-Bold-tlf-t1.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexSans-Bold-tlf-t1.vf
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-Bold-tlf-t1--base.tfm
