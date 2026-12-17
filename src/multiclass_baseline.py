@@ -29,6 +29,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
+    average_precision_score,
     classification_report,
     confusion_matrix,
     f1_score,
@@ -127,17 +128,19 @@ def _evaluate_setting(
         "runtime_s": 0.0,
     }
 
-    # 3. Per-Class Report & Konfusionsmatrix
+    # 3. Per-Class Report (inkl. OvR ROC-AUC & OvR PR-AUC) & Konfusionsmatrix
     rep = classification_report(y_te, test_pred, labels=clf_classes, output_dict=True, zero_division=0)
     per_class = pd.DataFrame([
         {
             "generator": c,
+            "ovr_roc_auc": float(roc_auc_score((y_te == c).astype(int), test_proba[:, i])),
+            "ovr_pr_auc": float(average_precision_score((y_te == c).astype(int), test_proba[:, i])),
             "precision": rep[c]["precision"],
             "recall": rep[c]["recall"],
             "f1": rep[c]["f1-score"],
             "support": int(rep[c]["support"]),
         }
-        for c in clf_classes
+        for i, c in enumerate(clf_classes)
     ])
 
     cm = pd.DataFrame(
