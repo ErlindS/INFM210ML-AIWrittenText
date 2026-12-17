@@ -1,0 +1,9 @@
+true,claude,cohere,falcon,gpt,human,llama2,mistral,palm
+claude,400,0,0,0,0,0,0,0
+cohere,0,28,4,0,19,5,6,8
+falcon,1,8,147,3,15,16,16,5
+gpt,0,0,0,577,10,4,33,0
+human,2,0,0,0,5210,0,0,0
+llama2,0,2,29,2,14,697,54,0
+mistral,0,0,2,19,28,8,989,1
+palm,0,3,0,0,4,0,0,340

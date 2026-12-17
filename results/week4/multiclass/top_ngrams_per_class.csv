@@ -1,0 +1,153 @@
+setting,generator,rank,ngram,weight
+all_8_classes,claude,1,es ,2.099012386401149
+all_8_classes,claude,2,ng ,1.8264760440647416
+all_8_classes,claude,3,ing,1.8146168717054814
+all_8_classes,claude,4,ing ,1.7757919307203658
+all_8_classes,claude,5,ons,1.4287150211685447
+all_8_classes,claude,6,ns ,1.1741458229835078
+all_8_classes,claude,7,ed ,1.1214184697767857
+all_8_classes,claude,8, na,1.1101132640270863
+all_8_classes,claude,9,ly ,1.068443835147301
+all_8_classes,claude,10, co,1.058529965690824
+all_8_classes,cohere,1, th,1.7883050952078643
+all_8_classes,cohere,2,he ,1.7853225252512015
+all_8_classes,cohere,3, the ,1.5448808330127106
+all_8_classes,cohere,4,the ,1.5384897551845274
+all_8_classes,cohere,5, the,1.1209626309715621
+all_8_classes,cohere,6,the,1.0572342420125784
+all_8_classes,cohere,7,he a,0.8130019845826464
+all_8_classes,cohere,8,of ,0.7299775447053483
+all_8_classes,cohere,9, of ,0.7243107170596198
+all_8_classes,cohere,10,ars,0.7164873803339948
+all_8_classes,falcon,1,"stly,",1.3851757434300904
+all_8_classes,falcon,2,"tly, ",1.284256310203307
+all_8_classes,falcon,3,"tly,",1.279889330904309
+all_8_classes,falcon,4,"ly, ",1.2444727388076433
+all_8_classes,falcon,5,stly,1.2119067140252584
+all_8_classes,falcon,6,"ly,",1.2029316298612376
+all_8_classes,falcon,7,stl,1.1559367190565326
+all_8_classes,falcon,8,eve t,1.110850751575676
+all_8_classes,falcon,9,"y, ",1.042301224695759
+all_8_classes,falcon,10,rstly,1.0129389550394488
+all_8_classes,gpt,1,’s ,2.060579890424789
+all_8_classes,gpt,2,cess,1.1332220450484087
+all_8_classes,gpt,3,ccess,1.131383023411962
+all_8_classes,gpt,4,"]
+[",1.1244562026767808
+all_8_classes,gpt,5,cces,1.1130885606609624
+all_8_classes,gpt,6,cce,1.0862069704489608
+all_8_classes,gpt,7, an i,1.0418860122034148
+all_8_classes,gpt,8,ng ,1.022508236829536
+all_8_classes,gpt,9, an ,0.9788626350172466
+all_8_classes,gpt,10, in,0.9161550419387051
+all_8_classes,human,1, th,3.316290224835609
+all_8_classes,human,2, the,2.2056831429644634
+all_8_classes,human,3,the,2.176217111949315
+all_8_classes,human,4,he ,1.8580637700075489
+all_8_classes,human,5,ou ,1.5733041497840472
+all_8_classes,human,6,caus,1.5277489653130183
+all_8_classes,human,7,ause,1.526162797377601
+all_8_classes,human,8,cause,1.5230099883626993
+all_8_classes,human,9,cau,1.5173672495914647
+all_8_classes,human,10,aus,1.5147325384064463
+all_8_classes,llama2,1,t's,2.8162475537860714
+all_8_classes,llama2,2,t's ,2.8038184944625177
+all_8_classes,llama2,3,'s ,2.5399258333060795
+all_8_classes,llama2,4,"ike, ",1.8674233712103845
+all_8_classes,llama2,5,"ike,",1.861520156478878
+all_8_classes,llama2,6, it's,1.8226513896504564
+all_8_classes,llama2,7, it',1.8170334991137058
+all_8_classes,llama2,8,it's,1.8086873370344658
+all_8_classes,llama2,9,it',1.8022045636640758
+all_8_classes,llama2,10,it's ,1.7989956071946147
+all_8_classes,mistral,1, and ,1.8476633775998481
+all_8_classes,mistral,2, and,1.838581191652446
+all_8_classes,mistral,3,and ,1.7805986018059203
+all_8_classes,mistral,4,nd ,1.574433947266992
+all_8_classes,mistral,5,and,1.5079045975694785
+all_8_classes,mistral,6,is ,1.3594031476057384
+all_8_classes,mistral,7, imp,1.3040078946753353
+all_8_classes,mistral,8,s can,1.2876642001289051
+all_8_classes,mistral,9, a ,1.2708025657649549
+all_8_classes,mistral,10, Whil,1.2488868450107733
+all_8_classes,palm,1,** ,2.2921137858911727
+all_8_classes,palm,2, **,1.9122541183222577
+all_8_classes,palm,3,. **,1.434479299357139
+all_8_classes,palm,4,. *,1.3850730147705856
+all_8_classes,palm,5,a num,1.1610877448883488
+all_8_classes,palm,6, a nu,1.1260781616229316
+all_8_classes,palm,7,a nu,1.1252635392581989
+all_8_classes,palm,8,FACS,1.092289837292635
+all_8_classes,palm,9,ACS,1.0916290459103837
+all_8_classes,palm,10,FAC,1.0853697495407575
+ai_only_7_classes,claude,1,es ,2.031199953609076
+ai_only_7_classes,claude,2,ng ,1.9202210584274921
+ai_only_7_classes,claude,3,ing,1.9056986146085793
+ai_only_7_classes,claude,4,ing ,1.8553837002190203
+ai_only_7_classes,claude,5,ons,1.2275037911778874
+ai_only_7_classes,claude,6,ns ,1.1790453861182781
+ai_only_7_classes,claude,7,ed ,1.167971300494325
+ai_only_7_classes,claude,8,ly ,1.119263215807278
+ai_only_7_classes,claude,9, na,1.0483082287682106
+ai_only_7_classes,claude,10,ver,1.0074278475584189
+ai_only_7_classes,cohere,1, th,1.878288406532492
+ai_only_7_classes,cohere,2,he ,1.780872435189966
+ai_only_7_classes,cohere,3,the ,1.5037921680958675
+ai_only_7_classes,cohere,4, the ,1.5030889295166416
+ai_only_7_classes,cohere,5, the,1.1969208437143897
+ai_only_7_classes,cohere,6,the,1.112625572274071
+ai_only_7_classes,cohere,7,he a,0.8814220293484857
+ai_only_7_classes,cohere,8,ars,0.8065120172709456
+ai_only_7_classes,cohere,9, cars,0.7841382274236735
+ai_only_7_classes,cohere,10,cars,0.7807839237988736
+ai_only_7_classes,falcon,1,"stly,",1.140474285173075
+ai_only_7_classes,falcon,2,stly,1.096398963751364
+ai_only_7_classes,falcon,3,"tly, ",1.087299064811314
+ai_only_7_classes,falcon,4,"tly,",1.0865413686981613
+ai_only_7_classes,falcon,5,stl,1.0630355441312402
+ai_only_7_classes,falcon,6,eve t,0.8963933204442631
+ai_only_7_classes,falcon,7,"ly, ",0.8682081738260308
+ai_only_7_classes,falcon,8,nim,0.854526209290002
+ai_only_7_classes,falcon,9,ts ed,0.8539284852311643
+ai_only_7_classes,falcon,10,rts e,0.830065856067927
+ai_only_7_classes,gpt,1,’s ,1.7017522528734634
+ai_only_7_classes,gpt,2,ng ,1.1500606097411072
+ai_only_7_classes,gpt,3, an ,1.0511531940479368
+ai_only_7_classes,gpt,4,ing ,1.0164995656339897
+ai_only_7_classes,gpt,5,"]
+[",0.9976573636760925
+ai_only_7_classes,gpt,6, an i,0.9902995988836719
+ai_only_7_classes,gpt,7, in,0.9604033101005863
+ai_only_7_classes,gpt,8, of,0.9528958249905766
+ai_only_7_classes,gpt,9,cess,0.8883605161553852
+ai_only_7_classes,gpt,10,cce,0.8865069235101816
+ai_only_7_classes,llama2,1,t's,2.406411367239827
+ai_only_7_classes,llama2,2,t's ,2.39002181913996
+ai_only_7_classes,llama2,3,'s ,2.108659998092482
+ai_only_7_classes,llama2,4, it',1.5306933466331296
+ai_only_7_classes,llama2,5,it',1.5234919067054158
+ai_only_7_classes,llama2,6, it's,1.5089279281599763
+ai_only_7_classes,llama2,7,it's,1.5024471472200538
+ai_only_7_classes,llama2,8,it's ,1.4926663074712143
+ai_only_7_classes,llama2,9, 8th ,1.472823158629215
+ai_only_7_classes,llama2,10,8th g,1.472823158629215
+ai_only_7_classes,mistral,1,is ,1.7076019703353305
+ai_only_7_classes,mistral,2, and ,1.6294804929813884
+ai_only_7_classes,mistral,3, and,1.6275241731192407
+ai_only_7_classes,mistral,4,and ,1.61993265395889
+ai_only_7_classes,mistral,5,nd ,1.4920556754285328
+ai_only_7_classes,mistral,6, a ,1.4898555316826787
+ai_only_7_classes,mistral,7,and,1.333891391845212
+ai_only_7_classes,mistral,8,is ca,1.0855111846787195
+ai_only_7_classes,mistral,9,s can,1.0722397638355083
+ai_only_7_classes,mistral,10,In ,1.0716287472933972
+ai_only_7_classes,palm,1,** ,1.8228487402153737
+ai_only_7_classes,palm,2, **,1.5337797144301042
+ai_only_7_classes,palm,3, vote,1.1542404531826456
+ai_only_7_classes,palm,4,. **,1.1465676269150629
+ai_only_7_classes,palm,5, vot,1.1387218509146972
+ai_only_7_classes,palm,6,vote,1.130299168113806
+ai_only_7_classes,palm,7,FAC,1.118447679160094
+ai_only_7_classes,palm,8,ACS,1.118447679160094
+ai_only_7_classes,palm,9,FACS,1.118447679160094
+ai_only_7_classes,palm,10,vot,1.1057007013595914

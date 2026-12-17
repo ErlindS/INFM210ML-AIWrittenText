@@ -1,0 +1,379 @@
+% =====================================================================
+%  HKA Weekly-Präsentation – AI Lab (WS 26/27)
+%  Gruppe GlEr – Week 4 Check-in (18.12.2026)
+%  Abbildungen/Zahlen: src/analyze_week4.py,
+%                      notebooks/week4_logo_analysis.ipynb, results/week4/
+%
+%  Kompilieren:  latexmk -pdf week4.tex
+% =====================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------------------------------------------------------------------
+%  Pakete
+% ---------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[sfdefault]{plex-sans}
+\usepackage{plex-mono}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\graphicspath{{figures/}}
+
+% ---------------------------------------------------------------------
+%  Metadaten
+% ---------------------------------------------------------------------
+\newcommand{\course}{AI Lab}
+\newcommand{\week}{Week 4}
+\newcommand{\groupname}{Group GlEr}
+\newcommand{\projecttopic}{Can we detect AI-written text?}
+
+\title{\course}
+\subtitle{\projecttopic}
+\author{Gleb Janickij \and Erlind Sejdiu}
+\institute{\groupname}
+\date{Check-in \textperiodcentered{} \week{} \textperiodcentered{} 18.12.2026}
+
+\newcommand{\footertext}{\course{} \textperiodcentered{} \groupname{} \textperiodcentered{} \week}
+
+% ---------------------------------------------------------------------
+%  Farben (wie Week 1–3 / HKA-Kick-off)
+% ---------------------------------------------------------------------
+\definecolor{hkaBlue}{HTML}{114F8E}
+\definecolor{hkaBlueTitle}{HTML}{0E5195}
+\definecolor{hkaRed}{HTML}{C7201A}
+\definecolor{hkaText}{HTML}{1E2936}
+\definecolor{hkaGray}{HTML}{495467}
+\definecolor{hkaLight}{HTML}{8A93A3}
+\definecolor{hkaRule}{HTML}{E1E6EB}
+\definecolor{hkaStripe}{HTML}{EEF0F1}
+\definecolor{hkaBg}{HTML}{FAFAF7}
+\definecolor{alertRed}{HTML}{C7201A}
+\definecolor{goodGreen}{HTML}{1B7A43}
+\colorlet{hkaRed}{hkaBlue}
+
+% ---------------------------------------------------------------------
+%  Beamer-Theme
+% ---------------------------------------------------------------------
+\usetheme{default}
+\setbeamersize{text margin left=12mm, text margin right=12mm}
+
+\setbeamercolor{background canvas}{bg=hkaBg}
+\setbeamercolor{normal text}{fg=hkaText}
+\setbeamercolor{structure}{fg=hkaBlue}
+\setbeamercolor{alerted text}{fg=hkaRed}
+\setbeamercolor{example text}{fg=hkaBlue}
+\setbeamercolor{frametitle}{fg=hkaBlue}
+\setbeamercolor{framesubtitle}{fg=hkaGray}
+\setbeamercolor{title}{fg=hkaBlueTitle}
+\setbeamercolor{subtitle}{fg=black}
+
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\footnotesize,series=\mdseries}
+\setbeamerfont{title}{size=\fontsize{38}{44}\selectfont,series=\bfseries}
+\setbeamerfont{subtitle}{size=\Large,series=\mdseries}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize items}{\raisebox{0.15ex}{\small\textcolor{hkaBlue}{\textbullet}}}
+\setbeamertemplate{itemize subitem}{\textcolor{hkaGray}{--}}
+\setlength{\leftmargini}{1.1em}
+
+% --- Kicker ---
+\makeatletter
+\newcommand{\hka@kicker}{}
+\newcount\hka@kickerframe
+\newcommand{\kicker}[1]{\gdef\hka@kicker{#1}%
+  \global\hka@kickerframe=\numexpr\c@framenumber+1\relax}
+\newcommand{\hka@printkicker}{%
+  \ifnum\c@framenumber=\hka@kickerframe\else\gdef\hka@kicker{}\fi
+  \ifx\hka@kicker\@empty
+    \def\hka@k{\insertsectionhead}%
+  \else
+    \let\hka@k\hka@kicker
+  \fi
+  \setbox0\hbox{\hka@k}%
+  \ifdim\wd0>0pt
+    {\usebeamercolor[fg]{alerted text}\footnotesize\bfseries
+     \MakeUppercase{\hka@k}}\par\vspace{1.0mm}%
+  \fi
+}
+\setbeamertemplate{frametitle}{%
+  \vspace*{2.5mm}%
+  \begin{minipage}[t]{\textwidth}
+    \hka@printkicker
+    {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+    \ifx\insertframesubtitle\@empty\else
+      \vspace{0.8mm}%
+      {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}%
+    \fi
+  \end{minipage}%
+  \vspace{1.2mm}%
+}
+\makeatother
+
+% --- Fußzeile ---
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox to \paperwidth{%
+    \hspace{12mm}%
+    {\scriptsize\color{hkaLight}\footertext}%
+    \hfill
+    {\scriptsize\color{hkaLight}\insertframenumber}%
+    \hspace{12mm}}%
+  \vspace{4.5mm}%
+}
+
+% --- Titelfolie ---
+\setbeamertemplate{title page}{%
+  \vfill
+  \centering
+  {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+  \vspace{4mm}
+  {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+  \vspace{8mm}
+  {\normalsize\color{black}\insertauthor\par}
+  \vspace{1.5mm}
+  {\small\color{hkaGray}\insertinstitute\par}
+  \vspace{1.5mm}
+  {\small\color{black}\insertdate\par}
+  \vfill
+}
+
+% --- Helfer (identisch zu Week 2 & 3) ---
+\newenvironment{kvtable}[1][1.2]{%
+  \footnotesize
+  \renewcommand{\arraystretch}{#1}%
+  \noindent\tabularx{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}X@{}}
+  \arrayrulecolor{hkaRule}\hline
+}{%
+  \endtabularx
+}
+\newcommand{\kv}[2]{\leavevmode{\scriptsize\bfseries\color{hkaBlue}\MakeUppercase{#1}} & \leavevmode #2 \\ \hline}
+\newcommand{\muted}[1]{{\color{hkaGray}#1}}
+\newcommand{\highlight}[1]{{\color{hkaBlue}#1}}
+\newcommand{\warn}[1]{{\color{alertRed}#1}}
+\newcommand{\good}[1]{{\color{goodGreen}#1}}
+
+\newcommand{\agendarule}{{\color{hkaRule}\rule{\linewidth}{0.4pt}}\par}
+\newcommand{\agendaitem}[3]{%
+  \vspace{0.9mm}%
+  \noindent\begin{minipage}[c]{14mm}
+    {\fontsize{18}{18}\selectfont\bfseries\color{hkaBlue}#1}
+  \end{minipage}%
+  \begin{minipage}[c]{\dimexpr\linewidth-14mm\relax}
+    {\large\bfseries #2}%
+    \if\relax\detokenize{#3}\relax\else\par\vspace{0.3mm}{\footnotesize\muted{#3}}\fi
+  \end{minipage}\par
+  \vspace{0.9mm}\agendarule}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------------------------------------------------
+\begingroup
+\setbeamertemplate{footline}{}
+\begin{frame}[noframenumbering]
+  \titlepage
+\end{frame}
+\endgroup
+
+% =====================================================================
+%  0 · Outline
+% =====================================================================
+\begin{frame}{Outline}
+  \vspace{1mm}
+  \agendarule
+  \agendaitem{01}{LOGO results \& generalization gap}{}
+  \agendaitem{02}{Calibration \& overconfidence}{}
+  \agendaitem{03}{Error anatomy \& truncation check}{}
+  \agendaitem{04}{Multi-class model-family attribution}{}
+  \agendaitem{05}{Next steps}{}
+\end{frame}
+
+% =====================================================================
+%  1 · LOGO macro summary (sharper metrics)
+% =====================================================================
+\begin{frame}{LOGO macro results (6 unseen generators)}
+  \vspace{-1mm}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{7.5pt}
+  \renewcommand{\arraystretch}{1.26}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Metric (LOGO macro)} & \textbf{TF-IDF + LR} & \textbf{DistilRoBERTa} & \textbf{$\Delta$ (RoB $-$ LR)} \\
+    \midrule
+    ROC-AUC             & 0.9966 & \highlight{\textbf{0.9985}} & \good{$+$0.0019} \\
+    PR-AUC              & 0.9825 & \highlight{\textbf{0.9947}} & \good{$+$0.0122} \\
+    F1 (val threshold)  & 0.9317 & \highlight{\textbf{0.9757}} & \good{\textbf{$+$0.0440}} \\
+    TPR @ 1\% FPR       & 0.9559 & \highlight{\textbf{0.9889}} & \good{$+$0.0330} \\
+    \rowcolor{hkaStripe}
+    TPR @ 0.1\% FPR     & 0.8408 & \highlight{\textbf{0.9559}} & \good{\textbf{$+$0.1151}} \\
+    Log-Loss            & \textbf{0.0604} & 0.0723 & \warn{$+$0.0119} \\
+    Brier Score         & 0.0123 & \highlight{\textbf{0.0118}} & \good{$-$0.0005} \\
+    ECE                 & 0.0361 & \highlight{\textbf{0.0128}} & \good{$-$0.0233} \\
+    \midrule
+    Total errors (FN / FP) & 442 (285 / 157) & \highlight{\textbf{147 (103 / 44)}} & \good{\textbf{$-$67\%}} \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 2: LOGO macro summary) ---
+% - Unweighted macro average across all 6 unseen generators (Claude, Falcon,
+%   GPT, Llama 2, Mistral, PaLM); total errors summed across the 6 LOGO test sets.
+% - ROC-AUC hides the gap (+0.0019 near ceiling), while sharper metrics reveal
+%   a large transformer advantage: F1 +4.4 pp, TPR@0.1%FPR +11.5 pp, total
+%   errors down -67% (442 -> 147; FN: 285 -> 103, FP: 157 -> 44).
+% - Crucial contrast: DistilRoBERTa has 3x lower ECE (0.0128 vs 0.0361), yet
+%   HIGHER (worse) Log-Loss (0.0723 vs 0.0604) -> overconfident errors under shift.
+
+% =====================================================================
+%  2 · LOGO results per generator (Figure)
+% =====================================================================
+\begin{frame}{LOGO results per unseen generator}
+  \vfill
+  \centering
+  \includegraphics[width=0.96\linewidth,height=5.5cm,keepaspectratio]{logo_comparison.pdf}
+  \vfill
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 3: Per-generator LOGO) ---
+% - Biggest gains on the hardest unseen generators for TF-IDF:
+%   * Llama 2: F1 0.844 -> 0.969 (+12.5 pp), TPR@0.1%FPR 0.603 -> 0.880 (+27.7 pp)
+%   * PaLM:    F1 0.919 -> 0.993 (+7.4 pp),  TPR@0.1%FPR 0.700 -> 1.000 (+30.0 pp, 0 FN!)
+% - Claude is the narrowest margin: F1 0.943 -> 0.950 (RoBERTa has slightly more
+%   FN 32 vs 23, but far fewer FP 7 vs 23).
+
+% =====================================================================
+%  3 · Paired generalization gap (Figure)
+% =====================================================================
+\begin{frame}{Paired generalization gap: LOGO vs.\ Random}
+  \vfill
+  \centering
+  \includegraphics[width=0.96\linewidth,height=5.4cm,keepaspectratio]{logo_gap_vs_random.pdf}
+  \vfill
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 4: Generalization gap) ---
+% - Paired comparison on identical test essay_ids: random(g) (generator g seen
+%   in train) vs. logo_g (generator g completely held out), with 95% bootstrap CIs.
+% - TF-IDF + LR drops sharply on unseen Llama 2 (-13.5 pp F1, -16.0 pp TPR@1%)
+%   and PaLM (-5.4 pp F1); DistilRoBERTa loses only -2.6 pp F1 on Llama 2 and
+%   0.0 pp on PaLM / GPT.
+% - On Claude both models show a similar moderate gap (-3.4 pp LR vs -4.2 pp RoB).
+
+% =====================================================================
+%  4 · Calibration & overconfidence (Figure)
+% =====================================================================
+\begin{frame}{Calibration \& overconfidence under shift}
+  \vfill
+  \centering
+  \includegraphics[width=0.96\linewidth,height=5.4cm,keepaspectratio]{calibration_and_confidence.pdf}
+  \vfill
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 5: Calibration & overconfidence) ---
+% - Left (Reliability diagram): TF-IDF + LR is underconfident in mid/high bins;
+%   DistilRoBERTa pushes almost all predictions to 0.000 or 1.000 (overconfident).
+% - Right (FN confidence histogram): DistilRoBERTa's 103 LOGO FNs split into two
+%   extreme modes:
+%   1) ~42 misses at p < 0.05 (extreme overconfidence -> explodes Log-Loss to 0.072)
+%   2) ~46 misses at p in [0.95, 0.9999) (threshold fragility! Because softmax
+%      saturates, the F1-optimal val threshold lands at 0.9997-0.99996, so an AI
+%      essay scored 0.995 is still classified as human!).
+% - Implication: post-hoc temperature scaling would improve both Log-Loss and
+%   threshold transfer without retraining.
+
+% =====================================================================
+%  5 · Error anatomy & truncation check (Figure)
+% =====================================================================
+\begin{frame}{Error anatomy \& 512-token truncation check}
+  \vfill
+  \centering
+  \includegraphics[width=0.96\linewidth,height=5.4cm,keepaspectratio]{error_anatomy.pdf}
+  \vfill
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 6: Error anatomy & truncation) ---
+% - Left (Sub-source FN breakdown): 88% (91/103) of RoBERTa's LOGO FNs come from
+%   just 4 sub-sources: llama_70b_v1 (32), mistral7binstruct_v2 (27),
+%   darragh_claude_v6/v7 (32). Meanwhile llama2_chat drops 128 -> 7 FN,
+%   kingki19_palm drops 25 -> 0 FN, mistral7binstruct_v1 has 0 FN!
+% - Right (Week 3 truncation check): >400w essays (~512-token cutoff) do NOT
+%   degrade DistilRoBERTa (error rate 0.26% / 0.19% vs 0.68% on 250-399w;
+%   FN rate 2.34% vs 3.16%; FP rate 0.13% vs 0.15%). Truncation is not the driver.
+
+% =====================================================================
+%  6 · Qualitative LOGO errors
+% =====================================================================
+\begin{frame}{Qualitative LOGO errors}
+  \vspace{-1mm}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.28}
+  \begin{tabularx}{\textwidth}{@{}llrrX@{}}
+    \toprule
+    \textbf{Type} & \textbf{Source} & \textbf{LR} & \textbf{RoB} & \textbf{Excerpt} \\
+    \midrule
+    FN & \texttt{llama\_70b\_v1} & 0.04 & 0.0001 & ``\dots not be able to go to \textbf{skool}\dots still \textbf{lern} and \textbf{particapate}\dots'' \\
+    FN & \texttt{llama\_70b\_v1} & 0.05 & 0.0001 & ``Dear \textbf{Principle}\dots helps \textbf{alot}\dots looks good for \textbf{collage}.'' \\
+    FN & \texttt{mistral\_v2}    & 0.01 & 0.0000 & ``\dots if students to know that students\dots getting \textbf{to much} school work\dots'' \\
+    \midrule
+    \rowcolor{hkaStripe}
+    FP & \texttt{persuade} (Honors) & 0.29 & 0.9999 & ``English 8 Honors\dots I am writing to you today to discuss your recent decision\dots'' \\
+    \rowcolor{hkaStripe}
+    FP & \texttt{persuade} (659w)   & 0.77 & 0.9999 & ``A growing body of research shows that driving while using a cellphone\dots'' \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 7: Qualitative errors) ---
+% - Direct link to our Week 3 Kaggle finding!
+% - Missed AI essays (FN): llama_70b_v1 and mistral7binstruct_v2 contain
+%   deliberate typos / student-like grammar ("skool", "lern", "particapate",
+%   "Principle", "alot", "collage", "to much") -> fool BOTH TF-IDF and RoBERTa
+%   (22/27 Mistral FNs are missed by both models!).
+% - Flagged humans (FP): polished, typo-free, formal student essays (e.g.
+%   English 8 Honors, "A growing body of research shows...") -> flagged across
+%   almost all 6 LOGO folds (essay 742e59aa9733c760 is FP in 5/6 folds!).
+% - Confirms our thesis: detectors trained on DAIGT v2 heavily rely on the
+%   student-vs-polished-prose gap -> explains Kaggle Private collapse (0.595 / 0.629).
+
+% =====================================================================
+%  7 · Multi-class model-family attribution (TF-IDF + LR)
+% =====================================================================
+\begin{frame}{Multi-class attribution: recognizing model families}
+  \vfill
+  \centering
+  \includegraphics[width=0.97\linewidth,height=5.5cm,keepaspectratio]{multiclass_tfidf.pdf}
+  \vfill
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 8: Multi-class attribution) ---
+% - Breaks the binary 99.9% AUC ceiling: TF-IDF + Multinomial LR on 8 classes
+%   (human + 7 AI families) reaches 96.3% Accuracy / 0.873 Macro-F1
+%   (AI-only 7 classes: 92.9% Accuracy / 0.884 Macro-F1; Prompt shortcut only 0.137 / 0.235).
+% - Sharp split between families:
+%   * Near-perfect fingerprints: Claude (400/400, F1 0.996), Human (F1 0.991), PaLM (F1 0.970, "**" Markdown cues).
+%   * Mid-tier with cross-family confusion: GPT (0.942, 33->Mistral), Mistral (0.922),
+%     Llama 2 (0.912, 54->Mistral, 29->Falcon -> open-weight instruct models cluster!).
+%   * Hardest families: Falcon (F1 0.748, Recall 70%) & Cohere (F1 0.505, Recall 40%, n_train=245).
+% - Next step: train multi-class DistilRoBERTa (1 GPU run on DACHS/Kaggle) to compare!
+
+% =====================================================================
+%  8 · Next steps
+% =====================================================================
+\begin{frame}{Next steps}
+  \vspace{-1mm}
+  \begin{kvtable}[1.40]
+    \kv{Freeze results}{Lock all Week 1--4 tables, figures \& reproducible pipeline before 15.01.}
+    \kv{Final report}{Draft 4--5 page IEEE report (setup, LOGO, errors, Kaggle OOD)}
+    \kv{Stretch (opt.)}{Temperature scaling (calibration) or typo-perturbation / modern-LLM test}
+    \kv{Presentation}{Prepare 20-minute final campus talk (22.01., equal split)}
+  \end{kvtable}
+\end{frame}
+% --- Notizen zum Nachlesen (Folie 8: Next steps) ---
+% - Milestone 6 (15.01.2027): Results frozen, report draft (IEEE 4-5 pages).
+% - Milestone 7 (22.01.2027): Final presentation on campus (20 min) + final report.
+% - Stretch goal candidates if time permits:
+%   * Post-hoc temperature scaling on val logits/probs (fixes Log-Loss & 0.9999 threshold)
+%   * Small modern-LLM or typo-perturbed test set (100 essays) to quantify robustness drop.
+
+\end{document}
