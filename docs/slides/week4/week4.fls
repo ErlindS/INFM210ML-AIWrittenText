@@ -1,4 +1,4 @@
-PWD /home/debian/Repo/INFM210ML-AIWrittenText/docs/slides/week4
+PWD /home/debian/repo/INFM210ML-AIWrittenText/docs/slides/week4
 INPUT /etc/texmf/web2c/texmf.cnf
 INPUT /usr/share/texmf/web2c/texmf.cnf
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
@@ -445,17 +445,12 @@ INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-Italic-tlf-t1
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-Bold-tlf-t1.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexSans-Bold-tlf-t1.vf
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-Bold-tlf-t1--base.tfm
-INPUT /usr/share/texlive/texmf-dist/tex/latex/plex/T1IBMPlexMono-TLF.fd
-INPUT /usr/share/texlive/texmf-dist/tex/latex/plex/T1IBMPlexMono-TLF.fd
-INPUT /usr/share/texlive/texmf-dist/tex/latex/plex/T1IBMPlexMono-TLF.fd
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexMono-tlf-t1.tfm
-INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexMono-tlf-t1.vf
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexMono-tlf-t1--base.tfm
-INPUT /usr/share/texlive/texmf-dist/fonts/enc/dvips/plex/plx_i3ioen.enc
-INPUT ./figures/multiclass_tfidf.pdf
-INPUT ./figures/multiclass_tfidf.pdf
-INPUT ./figures/multiclass_tfidf.pdf
-INPUT ./figures/multiclass_tfidf.pdf
+INPUT /usr/share/texlive/texmf-dist/fonts/vf/ibm/plex/IBMPlexSans-tlf-t1.vf
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-tlf-t1--base.tfm
+INPUT ./figures/multiclass_comparison.pdf
+INPUT ./figures/multiclass_comparison.pdf
+INPUT ./figures/multiclass_comparison.pdf
+INPUT ./figures/multiclass_comparison.pdf
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/ibm/plex/IBMPlexSans-tlf-t1.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmss9.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmmi9.tfm
@@ -474,6 +469,5 @@ INPUT ./week4.out
 INPUT ./week4.out
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb
-INPUT /usr/share/texlive/texmf-dist/fonts/type1/ibm/plex/plxMono.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/ibm/plex/plxSans-Bold.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/ibm/plex/plxSans.pfb

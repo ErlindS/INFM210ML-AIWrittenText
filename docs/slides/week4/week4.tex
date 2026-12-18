@@ -230,27 +230,18 @@
 %   HIGHER (worse) Log-Loss (0.0723 vs 0.0604) -> overconfident errors under shift.
 
 % =====================================================================
-%  2 · Qualitative LOGO errors
+%  2 · Qualitative LOGO errors (Hypotheses)
 % =====================================================================
-\begin{frame}{Qualitative LOGO errors}
-  \vspace{-1mm}
-  \centering\scriptsize
-  \setlength{\tabcolsep}{5pt}
-  \renewcommand{\arraystretch}{1.28}
-  \begin{tabularx}{\textwidth}{@{}llrrX@{}}
-    \toprule
-    \textbf{Type} & \textbf{Source} & \textbf{LR} & \textbf{RoB} & \textbf{Excerpt} \\
-    \midrule
-    FN & \texttt{llama\_70b\_v1} & 0.04 & 0.0001 & ``\dots not be able to go to \textbf{skool}\dots still \textbf{lern} and \textbf{particapate}\dots'' \\
-    FN & \texttt{llama\_70b\_v1} & 0.05 & 0.0001 & ``Dear \textbf{Principle}\dots helps \textbf{alot}\dots looks good for \textbf{collage}.'' \\
-    FN & \texttt{mistral\_v2}    & 0.01 & 0.0000 & ``\dots if students to know that students\dots getting \textbf{to much} school work\dots'' \\
-    \midrule
-    \rowcolor{hkaStripe}
-    FP & \texttt{persuade} (Honors) & 0.29 & 0.9999 & ``English 8 Honors\dots I am writing to you today to discuss your recent decision\dots'' \\
-    \rowcolor{hkaStripe}
-    FP & \texttt{persuade} (659w)   & 0.77 & 0.9999 & ``A growing body of research shows that driving while using a cellphone\dots'' \\
-    \bottomrule
-  \end{tabularx}
+\begin{frame}{Qualitative LOGO errors: suspected causes}
+  \vspace{2mm}
+  {\large
+  \begin{itemize}\setlength{\itemsep}{3.5mm}
+    \item Typos \& student-like style \muted{(FN)}
+    \item Unseen generator style \muted{(FN)}
+    \item Polished, formal texts \muted{(FP)}
+    \item Limited dataset diversity
+    \item Long texts \muted{(>512 tokens)}
+  \end{itemize}}
 \end{frame}
 % --- Notizen zum Nachlesen (Folie 7: Qualitative errors) ---
 % - Direct link to our Week 3 Kaggle finding!
@@ -265,24 +256,22 @@
 %   student-vs-polished-prose gap -> explains Kaggle Private collapse (0.595 / 0.629).
 
 % =====================================================================
-%  7 · Multi-class model-family attribution (TF-IDF + LR)
+%  7 · Multi-class model-family attribution (TF-IDF + LR vs. DistilRoBERTa)
 % =====================================================================
 \begin{frame}{Multi-class attribution: recognizing model families}
   \vfill
   \centering
-  \includegraphics[width=0.97\linewidth,height=5.5cm,keepaspectratio]{multiclass_tfidf.pdf}
+  \includegraphics[width=0.99\linewidth,height=5.9cm,keepaspectratio]{multiclass_comparison.pdf}
   \vfill
 \end{frame}
 % --- Notizen zum Nachlesen (Folie 8: Multi-class attribution) ---
-% - Breaks the binary 99.9% AUC ceiling: TF-IDF + Multinomial LR on 8 classes
-%   (human + 7 AI families) reaches 96.3% Accuracy / 0.873 Macro-F1
-%   (AI-only 7 classes: 92.9% Accuracy / 0.884 Macro-F1; Prompt shortcut only 0.137 / 0.235).
-% - Sharp split between families:
-%   * Near-perfect fingerprints: Claude (400/400, F1 0.996), Human (F1 0.991), PaLM (F1 0.970, "**" Markdown cues).
-%   * Mid-tier with cross-family confusion: GPT (0.942, 33->Mistral), Mistral (0.922),
-%     Llama 2 (0.912, 54->Mistral, 29->Falcon -> open-weight instruct models cluster!).
-%   * Hardest families: Falcon (F1 0.748, Recall 70%) & Cohere (F1 0.505, Recall 40%, n_train=245).
-% - Next step: train multi-class DistilRoBERTa (1 GPU run on DACHS/Kaggle) to compare!
+% - Breaks the binary 99.9% AUC ceiling (8 classes: human + 7 AI families):
+%   * TF-IDF + Multinomial LR: 96.3% Accuracy / 0.873 Macro-F1 (AI-only 7: 92.9% / 0.884).
+%   * DistilRoBERTa: 96.5% Accuracy / 0.897 Macro-F1 (AI-only 7: 95.7% / 0.935).
+%   * Prompt-only shortcut reaches only 0.137 Macro-F1 (8 classes) / 0.235 (AI-only).
+% - DistilRoBERTa especially boosts harder open-weight / minority families:
+%   Falcon (F1 0.75 -> 0.87), Llama 2 (0.91 -> 0.95), Cohere (0.51 -> 0.54; AI-only 0.65 -> 0.79).
+% - Near-perfect fingerprints in both models: Claude (0.99-1.00), Human (0.99), PaLM (0.97-0.99).
 
 % =====================================================================
 %  8 · Next steps
