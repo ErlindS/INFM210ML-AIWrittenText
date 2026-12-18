@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1797506127.32898 "week4.tex" "week4.pdf" "week4" 1797506128.33656 0
+["pdflatex"] 1797581672.15676 "week4.tex" "week4.pdf" "week4" 1797581673.10959 0
   "/etc/texmf/web2c/texmf.cnf" 1790850069.28621 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/plex/plx_3xjvyq.enc" 1696275787 3162 12cbce33a099ce909baa11daed041a1a ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/plex/plx_gmchnq.enc" 1696275787 2943 ee6b3a9e5cd615f56518e8112fb3c657 ""
@@ -231,15 +231,11 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1741904018 41538 c016915c1d51223b6dbbfe27341748a8 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1792403999 5467255 9a64d1b40e0b893fc5588ecce9d8accf ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1792404036 3346419 c930238029d55118b205a222aca9df16 ""
-  "figures/calibration_and_confidence.pdf" 1797506104.13525 31064 e1093f581053345fe397b30afe879212 ""
-  "figures/error_anatomy.pdf" 1797506104.34325 36780 dd6d09f05d59538158daa28c62e35f6d ""
-  "figures/logo_comparison.pdf" 1797506103.71924 31232 b7565938c7dfcbdacf657b7307392ace ""
-  "figures/logo_gap_vs_random.pdf" 1797506103.91124 31184 2bcec744e7ecef31d34e2080c981ea0d ""
-  "figures/multiclass_tfidf.pdf" 1797506104.69526 33538 02078e131bc5c05f5592c6749d04b124 ""
-  "week4.aux" 1797506128.26761 1839 ac1de401f8c9cf394474c201d31de855 "pdflatex"
-  "week4.nav" 1797506128.26761 1108 c41729a9fe5f113cf01f0ff96714837e "pdflatex"
-  "week4.out" 1797506128.03961 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "week4.tex" 1797506118.45546 16910 9277308e4ff781ecc672d4f12ba93adb ""
+  "figures/multiclass_tfidf.pdf" 1797581671.62732 20886 d54edc7dc345afd007e21e8b798e99a2 ""
+  "week4.aux" 1797581673.03481 1333 9ad48271c909c6a48dc17d3fdc086fdc "pdflatex"
+  "week4.nav" 1797581673.03881 747 8fbf37dc22a0f6e5f8cdf7b9be01e4f3 "pdflatex"
+  "week4.out" 1797581672.81489 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "week4.tex" 1797580785.28935 13053 d3dfd6b8d8bd95642c6a10968b772950 ""
   (generated)
   "week4.aux"
   "week4.log"

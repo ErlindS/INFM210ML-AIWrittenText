@@ -188,11 +188,10 @@
 \begin{frame}{Outline}
   \vspace{1mm}
   \agendarule
-  \agendaitem{01}{LOGO results \& generalization gap}{}
-  \agendaitem{02}{Calibration \& overconfidence}{}
-  \agendaitem{03}{Error anatomy \& truncation check}{}
-  \agendaitem{04}{Multi-class model-family attribution}{}
-  \agendaitem{05}{Next steps}{}
+  \agendaitem{01}{LOGO macro results (6 unseen generators)}{}
+  \agendaitem{02}{Qualitative LOGO errors}{}
+  \agendaitem{03}{Multi-class model-family attribution}{}
+  \agendaitem{04}{Next steps}{}
 \end{frame}
 
 % =====================================================================
@@ -231,79 +230,7 @@
 %   HIGHER (worse) Log-Loss (0.0723 vs 0.0604) -> overconfident errors under shift.
 
 % =====================================================================
-%  2 · LOGO results per generator (Figure)
-% =====================================================================
-\begin{frame}{LOGO results per unseen generator}
-  \vfill
-  \centering
-  \includegraphics[width=0.96\linewidth,height=5.5cm,keepaspectratio]{logo_comparison.pdf}
-  \vfill
-\end{frame}
-% --- Notizen zum Nachlesen (Folie 3: Per-generator LOGO) ---
-% - Biggest gains on the hardest unseen generators for TF-IDF:
-%   * Llama 2: F1 0.844 -> 0.969 (+12.5 pp), TPR@0.1%FPR 0.603 -> 0.880 (+27.7 pp)
-%   * PaLM:    F1 0.919 -> 0.993 (+7.4 pp),  TPR@0.1%FPR 0.700 -> 1.000 (+30.0 pp, 0 FN!)
-% - Claude is the narrowest margin: F1 0.943 -> 0.950 (RoBERTa has slightly more
-%   FN 32 vs 23, but far fewer FP 7 vs 23).
-
-% =====================================================================
-%  3 · Paired generalization gap (Figure)
-% =====================================================================
-\begin{frame}{Paired generalization gap: LOGO vs.\ Random}
-  \vfill
-  \centering
-  \includegraphics[width=0.96\linewidth,height=5.4cm,keepaspectratio]{logo_gap_vs_random.pdf}
-  \vfill
-\end{frame}
-% --- Notizen zum Nachlesen (Folie 4: Generalization gap) ---
-% - Paired comparison on identical test essay_ids: random(g) (generator g seen
-%   in train) vs. logo_g (generator g completely held out), with 95% bootstrap CIs.
-% - TF-IDF + LR drops sharply on unseen Llama 2 (-13.5 pp F1, -16.0 pp TPR@1%)
-%   and PaLM (-5.4 pp F1); DistilRoBERTa loses only -2.6 pp F1 on Llama 2 and
-%   0.0 pp on PaLM / GPT.
-% - On Claude both models show a similar moderate gap (-3.4 pp LR vs -4.2 pp RoB).
-
-% =====================================================================
-%  4 · Calibration & overconfidence (Figure)
-% =====================================================================
-\begin{frame}{Calibration \& overconfidence under shift}
-  \vfill
-  \centering
-  \includegraphics[width=0.96\linewidth,height=5.4cm,keepaspectratio]{calibration_and_confidence.pdf}
-  \vfill
-\end{frame}
-% --- Notizen zum Nachlesen (Folie 5: Calibration & overconfidence) ---
-% - Left (Reliability diagram): TF-IDF + LR is underconfident in mid/high bins;
-%   DistilRoBERTa pushes almost all predictions to 0.000 or 1.000 (overconfident).
-% - Right (FN confidence histogram): DistilRoBERTa's 103 LOGO FNs split into two
-%   extreme modes:
-%   1) ~42 misses at p < 0.05 (extreme overconfidence -> explodes Log-Loss to 0.072)
-%   2) ~46 misses at p in [0.95, 0.9999) (threshold fragility! Because softmax
-%      saturates, the F1-optimal val threshold lands at 0.9997-0.99996, so an AI
-%      essay scored 0.995 is still classified as human!).
-% - Implication: post-hoc temperature scaling would improve both Log-Loss and
-%   threshold transfer without retraining.
-
-% =====================================================================
-%  5 · Error anatomy & truncation check (Figure)
-% =====================================================================
-\begin{frame}{Error anatomy \& 512-token truncation check}
-  \vfill
-  \centering
-  \includegraphics[width=0.96\linewidth,height=5.4cm,keepaspectratio]{error_anatomy.pdf}
-  \vfill
-\end{frame}
-% --- Notizen zum Nachlesen (Folie 6: Error anatomy & truncation) ---
-% - Left (Sub-source FN breakdown): 88% (91/103) of RoBERTa's LOGO FNs come from
-%   just 4 sub-sources: llama_70b_v1 (32), mistral7binstruct_v2 (27),
-%   darragh_claude_v6/v7 (32). Meanwhile llama2_chat drops 128 -> 7 FN,
-%   kingki19_palm drops 25 -> 0 FN, mistral7binstruct_v1 has 0 FN!
-% - Right (Week 3 truncation check): >400w essays (~512-token cutoff) do NOT
-%   degrade DistilRoBERTa (error rate 0.26% / 0.19% vs 0.68% on 250-399w;
-%   FN rate 2.34% vs 3.16%; FP rate 0.13% vs 0.15%). Truncation is not the driver.
-
-% =====================================================================
-%  6 · Qualitative LOGO errors
+%  2 · Qualitative LOGO errors
 % =====================================================================
 \begin{frame}{Qualitative LOGO errors}
   \vspace{-1mm}
